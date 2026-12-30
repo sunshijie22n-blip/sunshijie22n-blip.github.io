@@ -6,13 +6,13 @@
 
 ## 首页的两阶段路由实验
 
-[中文](https://sunshijie22n-blip.github.io/index.html?lang=zh&v=lab2#tpr) · [English](https://sunshijie22n-blip.github.io/index.html?lang=en&v=lab2#tpr) · [日本語](https://sunshijie22n-blip.github.io/ja/index.html?v=lab2#tpr)
+[中文](https://sunshijie22n-blip.github.io/index.html?lang=zh&v=lab3#tpr) · [English](https://sunshijie22n-blip.github.io/index.html?lang=en&v=lab3#tpr) · [日本語](https://sunshijie22n-blip.github.io/ja/index.html?v=lab3#tpr)
 
-先选「路径 1」或「路径 2」，再点 A–G 中未使用的中继，只会改动所选路径。点正在使用的中继会切换到对应路径。拖动「流量需求」改变总量，「分流比例」控制路径 1 的份额。调到 0% 或 100% 可让全部流量走一条路径，空闲路径显示为虚线。点连线查看负载、时延并调整容量。
+先选「路径 1」或「路径 2」，再点 A–G 中未使用的中继，只会改动所选路径。点正在使用的中继会切换到对应路径。拖动「流量需求」改变总量，「分流比例」控制路径 1 的份额。调到 0% 或 100% 可让全部流量走一条路径，空闲路径显示为虚线。点连线查看负载、时延并调整容量。改过的容量会在对应链路下用琥珀色标出。
 
 每份流量依次走两段最短时延路径，经过同一链路时负载相加。利用率超过 100% 的链路标红。「优化分流」保留中继，「自动选路」连同中继组合一起比较，目标都是以 1% 的分流步长找到最低峰值利用率。
 
-「撤销」可退回上一步。在同一标签页切换语言会保留实验设置。「挑战」中需求和容量固定，重试只重置当前关，退出后恢复原实验。
+「撤销」可退回上一步。在同一标签页切换语言会保留实验设置和最近 30 步撤销记录。「挑战」中需求和容量固定，重试只重置当前关，退出后恢复原实验。
 
 这是一个单一需求的教学示例，未模拟排队或丢包。网络和计算逻辑在 [tpr-model.js](./tpr-model.js)，控件、三语文案与关卡在 [tpr.js](./tpr.js)，样式在 [tpr.css](./tpr.css)。静态示意图保留为禁用 JavaScript 时的备用内容。完整的多需求模型和论文实验见 [two-phase-routing](https://github.com/sunshijie22n-blip/two-phase-routing)。
 

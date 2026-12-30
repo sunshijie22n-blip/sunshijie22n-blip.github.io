@@ -62,7 +62,7 @@ function renderSite(config, page, lang, preview = false, inJaDir = false) {
   const arrow = '<span aria-hidden="true">→</span>';
   const out = '<span class="out" aria-hidden="true">↗</span>';
   const href = (key, language = lang) => {
-    const revision = key === "index" ? "v=lab2" : "";
+    const revision = key === "index" ? "v=lab3" : "";
     if (language === "ja" && !preview) {
       const directory = inJaDir ? "./" : "./ja/";
       return directory + key + ".html" + (revision ? "?" + revision : "");
@@ -223,6 +223,14 @@ function start() {
   document.getElementById("site").innerHTML = view.content;
   if (page === "index" && typeof mountTPR === "function") {
     mountTPR(document.querySelector("[data-tpr]"), lang, preview);
+    // When the demo was opened directly, keep it in view across languages.
+    function syncExperimentLinks() {
+      for (const link of document.querySelectorAll(".language a")) {
+        link.hash = location.hash === "#tpr" ? "#tpr" : "";
+      }
+    }
+    syncExperimentLinks();
+    window.addEventListener("hashchange", syncExperimentLinks);
   }
 }
 

@@ -40,6 +40,7 @@ function mountTPR(host, lang, preview) {
   // Keep the free experiment separate from each fixed-demand puzzle.
   const key = preview ? "tpr-editor-2" : "tpr-sandbox-2";
   let free = defaults(), exercise = null, level = -1, paused = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const freeHistory = [], taskHistory = [];
   const current = () => level === -1 ? free : exercise;
   const valid = s => {
     if (!s || !Array.isArray(s.relays) || s.relays.length !== 2 || !Number.isInteger(s.split) || ![0,1].includes(s.active) ||
@@ -52,19 +53,26 @@ function mountTPR(host, lang, preview) {
       const data = JSON.parse(sessionStorage.getItem(key));
       if (!valid(data?.free)) return;
       free = data.free;
+      const restoreStack = (stack, saved, check) => {
+        stack.length = 0;
+        if (Array.isArray(saved)) stack.push(...saved.slice(-30).filter(check));
+      };
+      restoreStack(freeHistory, data.freeHistory, valid);
       if (typeof data.paused === "boolean") paused = data.paused;
-      if (Number.isInteger(data.level) && rounds[data.level] && valid(data.exercise) &&
-          data.exercise.demand === rounds[data.level].demand && !Object.keys(data.exercise.caps).length) {
+      const task = Number.isInteger(data.level) && rounds[data.level];
+      const validTask = s => task && valid(s) && s.demand === task.demand && !Object.keys(s.caps).length &&
+        (data.level !== 0 || s.relays.join("") === task.relays.join(""));
+      if (validTask(data.exercise)) {
         level = data.level;
         exercise = data.exercise;
-      } else { level = -1; exercise = null; }
+        restoreStack(taskHistory, data.taskHistory, validTask);
+      } else { level = -1; exercise = null; taskHistory.length = 0; }
     } catch { /* A tab without storage can still use the lab. */ }
   }
   function save() {
-    try { sessionStorage.setItem(key, JSON.stringify({free,exercise,level,paused})); } catch {}
+    try { sessionStorage.setItem(key, JSON.stringify({free,exercise,level,paused,freeHistory,taskHistory})); } catch {}
   }
   restore();
-  const freeHistory = [], taskHistory = [];
   const history = () => level < 0 ? freeHistory : taskHistory;
   let result, message = "", hoverLink = "", hoverRelay = "", hint = false, flowKey = "";
   const icons = {
@@ -134,7 +142,7 @@ function mountTPR(host, lang, preview) {
       <div class="lab-head"><h2 id="lab-about">${title} · TPR</h2><div class="lab-space"></div>${tool("close",close)}</div>
       <p>${t("从 S 到 T 的流量分为两份。每份先沿最短时延路径到达选定的中继，再沿最短时延路径到 T。共用链路时两份负载相加。","Traffic from S to T is split into two flows. Each takes a minimum-delay path to its relay, then another to T. Shared links carry the sum of both flows.","S から T への通信を二つに分け、各フローを中継ノードまで、そこから T まで、それぞれ最小遅延の経路で運びます。共通リンクでは負荷を合算します。")}</p>
       <p>${t("先选路径 1 或 2，再点 A–G 更换中继。点击已选中继会选中对应的路径。分流比例表示路径 1 的份额，调到 0% 或 100% 可以只走一条路径。虚线表示没有流量的路径。","Pick path 1 or 2, then click A–G to reroute it. Clicking an assigned relay selects that path. Split controls path 1. Set it to 0% or 100% for a single path. Dashed paths carry no flow.","経路 1 または 2 を選び、A〜G で中継を変更します。使用中の中継を押すとその経路を選択します。分配比率は経路 1 の割合です。0% または 100% で単一経路になり、流量のない経路は破線になります。")}</p>
-      <p>${t("连线上的百分比是负载除以容量，超过 100% 时标红。点线可调容量。优化分流保留中继，自动选路会同时选择中继和分流比例。两者均按 1% 步长最小化峰值利用率。","Link labels show load divided by capacity. Red means above 100%. Click a link to edit capacity. Best split keeps the relays. Best routes also chooses relays. Both minimize peak utilization in 1% steps.","リンクの数値は負荷を容量で割った利用率で、100% を超えると赤くなります。リンクを押すと容量を変更できます。分配の最適化では中継を固定し、経路の最適化では中継も選びます。分配は 1% 刻みです。")}</p>
+      <p>${t("连线上的百分比是负载除以容量，超过 100% 时标红。点线可调容量，改过的容量标在百分比下方。优化分流保留中继，自动选路会同时选择中继和分流比例。两者均按 1% 步长最小化峰值利用率。","Link labels show load divided by capacity. Red means above 100%. Click a link to edit capacity. Custom capacities appear below the percentages. Best split keeps the relays. Best routes also chooses relays. Both minimize peak utilization in 1% steps.","リンクの数値は負荷を容量で割った利用率で、100% を超えると赤くなります。リンクを押すと容量を変更できます。変更後の容量は利用率の下に表示されます。分配の最適化では中継を固定し、経路の最適化では中継も選びます。分配は 1% 刻みです。")}</p>
       <div class="lab-detail-paths"></div>
       <table><caption>${t("全部链路","All links","リンク一覧")}</caption>
         <thead><tr><th>${linkLabel}</th><th>${t("负载 / 容量","Load / capacity","負荷 / 容量")} (Gb/s)</th>
@@ -180,7 +188,13 @@ function mountTPR(host, lang, preview) {
     const edge = result.links.find(e=>e.id === hoverLink);
     if (edge) {
       help.textContent = pair(edge)+" · "+edge.load+" / "+edge.capacity+" Gb/s · "+pct(edge.utilization)+" · "+edge.delay+" ms";
-    } else if (hoverRelay && !s.relays.includes(hoverRelay) && level !== 0) {
+    } else if (hoverRelay && s.relays.includes(hoverRelay) && level !== 0) {
+      const slot = s.relays.indexOf(hoverRelay);
+      const label = pathLabel+" "+(slot+1);
+      help.textContent = slot===s.active ?
+        t(label+" 已选中，点其他空闲节点更换中继。",label+" selected. Pick an unused relay.",label+" を編集中。別の中継ノードを選択できます。") :
+        t("点击 "+hoverRelay+" 切换到"+label+"，保留当前路线。","Select "+label+" without changing the routes.",hoverRelay+" を押すと "+label+" の編集に切り替わります。");
+    } else if (hoverRelay && level !== 0) {
       const next = copy(s);
       next.relays[s.active] = hoverRelay;
       const score = evaluate(next).maxUtilization;
@@ -198,7 +212,7 @@ function mountTPR(host, lang, preview) {
     } else {
       help.textContent = t("点 A–G 更改"+name+"，点连线查看负载",
         "Pick A–G to reroute path "+(s.active+1)+". Tap a link to inspect.",
-        "A〜G で"+name+"を変更。リンクを押して負荷を確認");
+        "A〜G で"+name+" を変更。リンクを押して負荷を確認");
     }
   }
 
@@ -242,11 +256,16 @@ function mountTPR(host, lang, preview) {
     const center = `translate(${(x+X)/2} ${(y+Y)/2})`;
     const path = `M${coordinate(from)}L${coordinate(to)}`;
     const wire = vector($(".lab-wires"),"g",{role:"button",tabindex:"0","data-link":id});
-    for (const kind of ["track","shared","hit"]) vector(wire,"path",{class:"lab-"+kind,d:path});
+    for (const kind of ["halo","track","shared","hit"]) vector(wire,"path",{class:"lab-"+kind,d:path});
     vector(wire,"path",{class:"lab-arrow",transform:`${center} rotate(${angle})`,d:"M-4,-4 5,0 -4,4Z"});
     const tag = vector($(".lab-labels"),"g",{transform:center});
-    vector(tag,"rect",{x:-29,y:-11,width:58,height:22,rx:6});
+    const badge = vector(tag,"rect",{x:-29,y:-11,width:58,height:22,rx:6});
     const label = vector(tag,"text",{x:0,y:5,"text-anchor":"middle"});
+    const custom = vector(tag,"g",{class:"lab-limit"});
+    vector(custom,"rect",{x:-35,y:11,width:70,height:20,rx:4});
+    const limit = vector(custom,"text",{x:0,y:26,"text-anchor":"middle"});
+    // The entire label, including its corners on a diagonal link, is clickable.
+    const hit = vector(wire,"rect",{class:"lab-tag-hit",x:-34,y:-14,width:68,height:28,transform:center});
     wire.addEventListener("pointerenter",e=>{ if (e.pointerType==="mouse") {hoverLink=id;showHelp();} });
     wire.addEventListener("pointerleave",()=>{hoverLink=""; showHelp();});
     wire.addEventListener("focus",()=>{hoverLink=id;showHelp();});
@@ -255,7 +274,7 @@ function mountTPR(host, lang, preview) {
     wire.addEventListener("keydown",event=>{
       if (event.key==="Enter"||event.key===" ") {event.preventDefault(); selectLink(id);}
     });
-    wires.set(id,{wire,tag,label});
+    wires.set(id,{wire,tag,label,badge,custom,limit,hit});
   }
 
   // Keep packet elements separate from link geometry and touch targets.
@@ -292,7 +311,7 @@ function mountTPR(host, lang, preview) {
       button.disabled = level === 0;
     }
     for (const link of result.links) {
-      const {wire,tag,label} = wires.get(link.id);
+      const {wire,tag,label,badge,custom,limit,hit} = wires.get(link.id);
       const used = result.routes.map(r=>r.edges.includes(link.id));
       const active = result.routes.map((r,i)=>used[i] && r.flow>0);
       const hot = link.utilization>1;
@@ -304,10 +323,16 @@ function mountTPR(host, lang, preview) {
       for(const item of [wire,tag]) item.classList.toggle("lab-hot",hot);
       wire.setAttribute("aria-pressed",String(s.pinned===link.id));
       wire.setAttribute("aria-label",linkLabel+" "+pair(link)+", "+link.load+" / "+link.capacity+" Gb/s, "+pct(link.utilization)+(hot?", "+overload:""));
-      tag.style.display = link.load || s.pinned===link.id ? "" : "none";
-      // Do not round an overloaded link down to a misleading 100%.
-      const percent = hot ? Math.ceil(link.utilization*100) : Math.round(link.utilization*100);
-      label.textContent = (hot?"! ":"")+(percent===0 && link.load?"<1":percent)+"%";
+      const adjusted = Object.hasOwn(s.caps,link.id);
+      tag.style.display = hit.style.display = link.load || adjusted || s.pinned===link.id ? "" : "none";
+      custom.style.display = adjusted ? "" : "none";
+      limit.textContent = adjusted ? gb(link.capacity) : "";
+      hit.setAttribute("height",adjusted ? 45 : 28);
+      const percent = Math.round(link.utilization*100);
+      const value = hot && percent===100 ? ">100" : percent===0 && link.load ? "<1" : percent;
+      label.textContent = (hot && percent>100 ? "!" : "")+value+"%";
+      badge.setAttribute("x",hot ? -35 : -29);
+      badge.setAttribute("width",hot ? 70 : 58);
     }
     drawFlows();
   }
@@ -504,7 +529,7 @@ function mountTPR(host, lang, preview) {
   window.addEventListener("pageshow", event=>{
     if(event.persisted) {
       restore();
-      taskHistory.length=freeHistory.length=0;
+      hint=false;
       message=hoverLink=hoverRelay="";
       render();
       motion();
