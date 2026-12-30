@@ -60,7 +60,20 @@ if (typeof document === "undefined") {
   module.exports = renderResume;
 } else {
   const lang = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
-  try { localStorage.setItem("academic-language",lang); } catch {}
+  // Switching CVs should not change the language of the Japanese homepage.
+  const fromJa = new URLSearchParams(location.search).get("from") === "ja";
+  if (fromJa) {
+    const home = document.querySelector('nav a[href="../index.html"]');
+    if (home) {
+      home.href = "../ja/index.html";
+      home.lang = "ja";
+      home.textContent = "← 日本語のホームに戻る";
+    }
+    const alternate = document.querySelector("nav a[lang]:not([lang=ja])");
+    if (alternate) alternate.href += "?from=ja";
+  } else {
+    try { localStorage.setItem("academic-language",lang); } catch {}
+  }
   // Local files and browsers without JavaScript use the pre-rendered copy.
   if (/^https?:$/.test(location.protocol)) {
     fetch("./" + lang + "/main.tex", {cache:"no-cache"})

@@ -12,6 +12,15 @@
   -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
+html:lang(ja) {
+  --serif: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Songti SC", serif;
+  font-family: system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  line-break: strict;
+}
+html:lang(ja) .affiliation { font-weight: 500; }
+html:lang(ja) .affiliation p { text-wrap: balance; }
+html:lang(ja) .bio { font-size: 1.03rem; line-height: 1.95; }
+html:lang(ja) .entry p { line-height: 1.9; }
 body, p, h1, h2, ol, dl, dd { margin: 0; }
 h1, h2 { font-family: var(--serif); line-height: 1.28; font-weight: 600; text-wrap: balance; }
 a { color: inherit; text-decoration: none; text-underline-offset: .3em; transition: color .15s; }
@@ -48,7 +57,8 @@ nav [aria-current]::after {
 }
 .tools { gap: 1.25rem; font-size: .91rem; }
 .cv { padding-right: 1.25rem; border-right: 1px solid var(--line); }
-.language { gap: .6rem; color: var(--muted); }
+.language { gap: .52rem; color: var(--muted); }
+.language a:lang(ja) { font-family: system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
 .language span { color: #aaa99f; }
 footer { gap: .75rem; flex-wrap: wrap; font-size: .88rem; padding: 1.6rem 0 1.9rem; color: var(--muted); border-top: 1px solid var(--line); }
 .links { flex-wrap: wrap; gap: .55rem 1.6rem; }
@@ -114,7 +124,7 @@ dd { color: var(--soft); min-width: 0; }
   .primary { padding: .65rem 1rem; }
   .bio { font-size: 1rem; }
 }
-@media (max-width: 880px) {
+@media (max-width: 1000px) {
   .masthead { flex-wrap: wrap; padding-top: 1.2rem; gap: .3rem; }
   .brand img { width: 36px; height: 36px; }
   nav { order: 3; width: 100%; justify-content: space-between; }
@@ -150,9 +160,9 @@ dd { color: var(--soft); min-width: 0; }
   nav { gap: .4rem; font-size: .89rem; }
   html:lang(en) nav { font-size: clamp(.74rem, 3.3vw, .91rem); }
   .brand { font-size: 1.12rem; gap: .55rem; }
-  .tools { gap: .85rem; font-size: .86rem; }
+  .tools { gap: .82rem; font-size: .86rem; }
   .cv { padding-right: 0; }
-  .language { gap: .45rem; }
+  .language { gap: .36rem; }
   .actions { justify-content: space-between; gap: .8rem; }
   .actions a { font-size: .9rem; }
 }
@@ -164,4 +174,9 @@ dd { color: var(--soft); min-width: 0; }
   .actions a { font-size: .83rem; }
   .primary { padding: .65rem .8rem; }
   footer { font-size: .79rem; }
+  .brand { gap: .4rem; font-size: 1rem; }
+  .brand img { width: 30px; height: 30px; }
+  .tools { gap: .6rem; font-size: .81rem; }
+  .language { gap: .28rem; }
+  html:lang(ja) .caption { font-size: .8rem; }
 }

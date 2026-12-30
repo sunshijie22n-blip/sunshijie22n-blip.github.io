@@ -3,11 +3,16 @@
 // All five pages share the same navigation and data. This file also runs in Node
 // to produce the HTML snapshots used by visitors without JavaScript.
 const pages = {
-  index: ["首页", "Home"],
-  research: ["研究方向", "Research"],
-  publications: ["论文", "Publications"],
-  education: ["教育经历", "Education"],
-  contact: ["联系我", "Contact"]
+  index: ["首页", "Home", "ホーム"],
+  research: ["研究方向", "Research", "研究内容"],
+  publications: ["论文", "Publications", "論文"],
+  education: ["教育经历", "Education", "学歴"],
+  contact: ["联系我", "Contact", "連絡先"]
+};
+const languages = {
+  zh: { tag: "zh-CN", label: "中文", cv: "中文简历" },
+  en: { tag: "en", label: "EN", cv: "English CV" },
+  ja: { tag: "ja", label: "日本語", cv: "日本語の履歴書" }
 };
 
 function escapeHtml(value) {
@@ -30,28 +35,45 @@ function resumeUrl(raw) {
   return webUrl(url);
 }
 
-function renderSite(config, page, lang, preview = false) {
+function renderSite(config, page, lang, preview = false, inJaDir = false) {
   const en = lang === "en";
-  const t = (zh, english) => en ? english : zh;
-  const raw = item => typeof item === "object" && item ? item[lang] || item[en ? "zh" : "en"] || "" : item || "";
+  const ja = lang === "ja";
+  const t = (zh, english, japanese) => ja ? japanese : en ? english : zh;
+  const raw = item => typeof item === "object" && item ? item[lang] || item.en || item.zh || item.ja || "" : item || "";
+  const root = inJaDir ? "../" : "./";
+  const cvUrl = key => {
+    const url = resumeUrl(config.profile.cv?.[key]);
+    if (!url.startsWith("./")) return url;
+    const fromJa = ja && /^\.\/cv\/(zh|en)\.html$/.test(url);
+    return root + url.slice(2) + (fromJa ? "?from=ja" : "");
+  };
   const local = item => escapeHtml(raw(item));
   const profile = config.profile;
   const name = local(profile.name);
   const otherName = local(profile.secondaryName);
   const label = key => t(...pages[key]);
   const cvTarget = preview ? ' target="_blank" rel="noopener noreferrer"' : "";
-  const cv = resumeUrl(profile.cv?.[lang]);
+  const cvLang = ja && !cvUrl("ja") ? "en" : lang;
+  const cv = cvUrl(cvLang);
+  const cvLabel = cvLang === "ja" ? "履歴書" : "英語版CV";
   const github = webUrl(profile.github);
   const project = webUrl(profile.repository);
   const email = /^[^\s@<>?&#%]+@[^\s@<>?&#%]+$/.test(profile.email) ? escapeHtml(profile.email) : "";
   const arrow = '<span aria-hidden="true">→</span>';
   const out = '<span class="out" aria-hidden="true">↗</span>';
-  const href = (key, language = lang) => `./${key}.html?${preview ? "preview=1&amp;" : ""}lang=${language}`;
+  const href = (key, language = lang) => {
+    if (language === "ja" && !preview) {
+      const directory = inJaDir ? "./" : "./ja/";
+      const offline = typeof location !== "undefined" && location.protocol === "file:";
+      return directory + (key === "index" && !offline ? "" : key + ".html");
+    }
+    return `${root}${key}.html?${preview ? "preview=1&amp;" : ""}lang=${language}`;
+  };
   const nav = Object.keys(pages).map(key =>
     `<a href="${href(key)}"${page === key ? ' aria-current="page"' : ""}>${label(key)}</a>`
   ).join("");
-  const languages = ["zh","en"].map(key =>
-    `<a href="${href(page,key)}" lang="${key === "zh" ? "zh-CN" : "en"}"${lang === key ? ' aria-current="true"' : ""}>${key === "zh" ? "中文" : "EN"}</a>`
+  const languageLinks = Object.entries(languages).map(([key, info]) =>
+    `<a href="${href(page,key)}" lang="${info.tag}" hreflang="${info.tag}"${lang === key ? ' aria-current="true"' : ""}>${info.label}</a>`
   ).join('<span aria-hidden="true">/</span>');
   const ext = (url, text) => url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${out}</a>` : "";
   const extraLinks = items => (items || []).map(link => {
@@ -59,12 +81,12 @@ function renderSite(config, page, lang, preview = false) {
     return ext(url, local(link.label) || url);
   }).join("");
   const paragraph = item => local(item) ? `<p>${local(item)}</p>` : "";
-  const affiliation = [local(profile.institution),local(profile.lab)].filter(Boolean).join(" · ");
+  const affiliation = [local(profile.institution),local(profile.lab)].filter(Boolean).join(ja ? "　" : " · ");
   const mail = email ? `<a href="mailto:${email}">${email}</a>` : "";
-  const codeLink = ext(project, t("查看实验代码", "Experiment code"));
+  const codeLink = ext(project, t("查看实验代码", "Experiment code", "実験コードを見る"));
   const work = config.works || [];
   const repository = project ? `<aside class="repository">
-    <div><h2>${local(profile.repositoryTitle) || t("实验代码", "Research code")}</h2>
+    <div><h2>${local(profile.repositoryTitle) || t("实验代码", "Research code", "実験コード")}</h2>
       ${paragraph(profile.repositoryNote)}</div>
     ${codeLink}
   </aside>` : "";
@@ -77,14 +99,14 @@ function renderSite(config, page, lang, preview = false) {
         <div class="affiliation">${paragraph(profile.field)}${affiliation ? `<p>${affiliation}</p>` : ""}</div>
         <div class="bio">${paragraph(profile.intro)}</div>
         <div class="actions">
-          <a class="primary" href="${href("publications")}">${t("查看论文","Publications")} ${arrow}</a>
-          ${cv ? `<a href="${cv}"${cvTarget}>${t("查看简历","View CV")} ${arrow}</a>` : ""}
-          <a href="${href("contact")}">${t("联系我","Contact")} ${arrow}</a>
+          <a class="primary" href="${href("publications")}">${t("查看论文","Publications","論文一覧")} ${arrow}</a>
+          ${cv ? `<a href="${cv}"${cvTarget}>${t("查看简历","View CV",cvLabel)} ${arrow}</a>` : ""}
+          <a href="${href("contact")}">${label("contact")} ${arrow}</a>
         </div>
       </div>
       <a class="illustration" href="${href("research")}">
-        <img src="./assets/routing.svg" width="460" height="332" alt="${t("流量从源节点经两个中间节点分别到达目的节点", "Traffic takes two routes through different intermediate nodes from source to destination")}">
-        <span class="caption"><span>${t("两阶段路由示意图", "Two-phase routing")}</span><span>${label("research")} ${arrow}</span></span>
+        <img src="${root}assets/routing.svg" width="460" height="332" alt="${t("流量从源节点经两个中间节点分别到达目的节点", "Traffic takes two routes through different intermediate nodes from source to destination", "送信元から異なる中継ノードを経て宛先に至る二つの経路")}">
+        <span class="caption"><span>${t("两阶段路由示意图", "Two-phase routing", "二段階ルーティングの例")}</span><span>${label("research")} ${arrow}</span></span>
       </a>
     </div>`;
   }
@@ -116,40 +138,41 @@ function renderSite(config, page, lang, preview = false) {
         <div><h2>${local(item.institution)}</h2>${paragraph(item.degree)}${paragraph(item.note)}</div></li>`
     ).join("");
     return `<ol class="entries schools">${schools}</ol>
-      ${cv ? `<a class="primary" href="${cv}"${cvTarget}>${t("查看完整简历","View full CV")} ${arrow}</a>` : ""}`;
+      ${cv ? `<a class="primary" href="${cv}"${cvTarget}>${t("查看完整简历","View full CV",cvLabel + "を見る")} ${arrow}</a>` : ""}`;
   }
 
   function contact() {
     const row = (title, value) => value ? `<div><dt>${title}</dt><dd class="links">${value}</dd></div>` : "";
-    const cvs = ["zh", "en"].map(key => {
-      const url = resumeUrl(profile.cv?.[key]);
-      return url ? `<a href="${url}"${cvTarget} lang="${key}">${key === "zh" ? "中文简历" : "English CV"} ${arrow}</a>` : "";
+    const cvs = Object.entries(languages).map(([key, info]) => {
+      const url = cvUrl(key);
+      const description = ja ? { zh: "中国語版CV", en: "英語版CV", ja: "日本語版CV" }[key] : info.cv;
+      return url ? `<a href="${url}"${cvTarget} lang="${ja ? "ja" : info.tag}" hreflang="${info.tag}">${description} ${arrow}</a>` : "";
     }).join("");
     return `<div class="contact-note">${paragraph(profile.contactNote)}</div><dl class="addresses">
-      ${row(t("邮箱","Email"), mail)}
-      ${row(t("所在单位","Affiliation"), affiliation)}
+      ${row(t("邮箱","Email","メール"), mail)}
+      ${row(t("所在单位","Affiliation","所属"), affiliation)}
       ${row("GitHub", ext(github, github.replace(/^https?:\/\/github\.com\//i, "")))}
-      ${row(t("相关链接","Links"), extraLinks(config.links))}
-      ${row(t("简历","CV"), cvs)}
+      ${row(t("相关链接","Links","関連リンク"), extraLinks(config.links))}
+      ${row(t("简历","CV","履歴書"), cvs)}
     </dl>`;
   }
 
   const views = {index: home, research, publications, education, contact};
   const heading = page === "index" ? "" :
     `<h1 class="heading">${label(page)}<span class="period" aria-hidden="true">.</span></h1>`;
-  const content = `<a class="skip" href="#main">${t("跳至正文","Skip to content")}</a>
+  const content = `<a class="skip" href="#main">${t("跳至正文","Skip to content","本文へ移動")}</a>
   <header class="masthead">
     <a class="brand" href="${href("index")}" aria-label="${name} · ${label("index")}">
-      <img src="./assets/favicon.svg" alt="" width="42" height="42"><span>${name}</span>
+      <img src="${root}assets/favicon.svg" alt="" width="42" height="42"><span>${name}</span>
     </a>
-    <nav aria-label="${t("主导航", "Main navigation")}">${nav}</nav>
+    <nav aria-label="${t("主导航", "Main navigation", "メインメニュー")}">${nav}</nav>
     <div class="tools">
-      ${cv ? `<a class="cv" href="${cv}"${cvTarget}>${t("简历", "CV")}</a>` : ""}
-      <div class="language" role="group" aria-label="${t("语言", "Language")}">${languages}</div>
+      ${cv ? `<a class="cv" href="${cv}"${cvTarget}>${t("简历", "CV",cvLabel)}</a>` : ""}
+      <div class="language" role="group" aria-label="${t("语言", "Language", "表示言語")}">${languageLinks}</div>
     </div>
   </header>
   <main id="main" class="${page === "index" ? "cover" : "inner"}">
-    ${config.draft ? `<p class="draft">${t("草稿 · 内容尚在更新中","Draft · Work in progress")}</p>` : ""}
+    ${config.draft ? `<p class="draft">${t("草稿 · 内容尚在更新中","Draft · Work in progress","下書き・更新中")}</p>` : ""}
     ${heading}${views[page]()}
   </main>
   <footer><span>© ${name}${otherName ? ` · ${otherName}` : ""}</span>
@@ -183,16 +206,18 @@ function start() {
     else saved = localStorage.getItem("academic-language");
   } catch { /* Private tabs may block storage. */ }
   if (!config) return;
-  const lang = [params.get("lang"), saved, config.defaultLanguage, "zh"].find(x => x === "zh" || x === "en");
-  if (!preview && params.get("lang") === lang) {
+  const inJaDir = document.body.dataset.locale === "ja";
+  const lang = [params.get("lang"), inJaDir ? "ja" : null, saved, config.defaultLanguage, "zh"]
+    .find(x => Object.hasOwn(languages, x));
+  if (!preview && (inJaDir || params.get("lang") === lang)) {
     try { localStorage.setItem("academic-language",lang); } catch {}
   }
-  const view = renderSite(config, page, lang, preview);
-  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  const view = renderSite(config, page, lang, preview, inJaDir);
+  document.documentElement.lang = languages[lang].tag;
   document.title = view.title;
   document.querySelector('meta[name="description"]').content = view.description;
   document.getElementById("site").innerHTML = view.content;
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = {pages, escapeHtml, renderSite};
+if (typeof module !== "undefined" && module.exports) module.exports = {pages, languages, escapeHtml, renderSite};
 else start();

@@ -16,7 +16,7 @@ for (const lang of ["zh", "en"]) {
   <link rel="stylesheet" href="./resume.css?v=2">
   <link rel="alternate" hreflang="zh-CN" href="./zh.html">
   <link rel="alternate" hreflang="en" href="./en.html">
-  <script defer src="./resume.js?v=2"></script>
+  <script defer src="./resume.js?v=3"></script>
 </head>
 <body>
   <nav aria-label="${zh ? "简历导航" : "Résumé navigation"}">

@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>编辑学术主页</title>
-  <link rel="stylesheet" href="./editor.css">
-  <script defer src="./site.config.js"></script>
-  <script defer src="./editor.js"></script>
+  <link rel="stylesheet" href="./editor.css?v=3">
+  <script defer src="./site.config.js?v=3"></script>
+  <script defer src="./editor.js?v=3"></script>
 </head>
 <body>
   <header>
     <a href="./index.html">← 返回主页</a>
     <h1>编辑学术主页</h1>
-    <p>修改只保留在当前页面，刷新或关闭会丢失。检查中英文预览后，导出资料并在 GitHub 提交即可更新网站。</p>
+    <p>修改只保留在当前页面，刷新或关闭会丢失。检查中文、英文和日文预览后，导出资料并在 GitHub 提交即可更新网站。</p>
   </header>
   <div class="toolbar">
     <nav id="sections" aria-label="编辑栏目"></nav>
@@ -31,7 +31,8 @@
       <h2 id="preview-title">预览</h2>
       <div class="actions">
         <button id="zh">中文</button>
-        <button id="en">English</button>
+        <button id="en" lang="en">English</button>
+        <button id="ja" lang="ja">日本語</button>
         <button data-close>关闭</button>
       </div>
     </div>
@@ -44,7 +45,7 @@
       <button data-close>关闭</button>
     </div>
     <ol>
-      <li>复制下方全部内容，包含所有栏目的中英文资料。</li>
+      <li>复制下方全部内容，包含所有栏目的中文、英文和日文资料。</li>
       <li><a href="https://github.com/sunshijie22n-blip/sunshijie22n-blip.github.io/edit/main/site.config.js" target="_blank" rel="noopener noreferrer">在 GitHub 编辑 site.config.js ↗</a>，全选并替换原文件内容。</li>
       <li>核对改动，点击 <b lang="en">Commit changes…</b>，确认提交到 <b>main</b>。等 GitHub Pages 部署完成后刷新主页。</li>
     </ol>

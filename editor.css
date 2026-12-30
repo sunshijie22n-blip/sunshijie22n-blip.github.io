@@ -9,7 +9,7 @@
   background: var(--paper);
 }
 * { box-sizing: border-box; }
-body { max-width: 1024px; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; }
+body { max-width: 1200px; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; }
 h1, h2, h3 { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; margin: 0; line-height: 1.4; }
 h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); margin-top: 1.2rem; }
 h2 { font-size: 1.35rem; }
@@ -58,8 +58,9 @@ nav button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent); }
 .block .actions button { padding: .32rem .58rem; font-size: .86rem; }
 .remove { color: var(--accent); }
 label { display: block; font-size: .91rem; font-weight: 550; margin: .95rem 0; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; margin: .95rem 0; }
-.pair label { margin: 0; min-width: 0; }
+.localized { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; margin: .95rem 0; }
+.localized label { margin: 0; min-width: 0; }
+input:lang(ja), textarea:lang(ja) { font-family: system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif; }
 small { margin-left: .5rem; font-size: .8rem; color: var(--muted); font-weight: 400; }
 input, select, textarea { display: block; margin-top: .3rem; width: 100%; font-size: 1rem; font-weight: 400; line-height: 1.5; scroll-margin-top: 10rem; }
 textarea { resize: vertical; }
@@ -76,16 +77,17 @@ ol { padding-left: 1.4rem; }
 li + li { margin-top: .5rem; }
 #source { font: .84rem/1.5 ui-monospace, monospace; margin-bottom: 1rem; background: var(--paper); }
 #result { color: var(--accent); min-height: 1.5em; }
-@media (max-width: 760px) {
+@media (max-width: 840px) {
   nav { width: 100%; justify-content: space-between; gap: .3rem; }
   nav button { font-size: .86rem; }
   .toolbar { justify-content: end; margin-top: .5rem; }
   .toolbar .actions { flex: 1; }
   .toolbar .actions button { flex: 1; }
-  .pair { grid-template-columns: 1fr; gap: .9rem; }
+  .localized { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .block .block { padding: .75rem; }
   #preview .row { padding: .55rem; }
-  #preview button { padding: .4rem .55rem; }
+  #preview .actions { gap: .35rem; }
+  #preview button { padding: .4rem .5rem; }
 }
 @media (max-height: 480px) {
   .toolbar { position: static; }

@@ -8,6 +8,10 @@
   }
   $("loading").remove();
   const profile = config.profile;
+  const languages = { zh: "中文", en: "English", ja: "日本語" };
+  const pageLabels = { zh: "中文页", en: "英文页", ja: "日文页" };
+  const codes = Object.keys(languages);
+  const pageCode = lang => codes.find(code => code === lang?.split("-")[0]) || "zh";
   const previewKey = "ssj-preview-v1";
   let current, dirty = false;
 
@@ -51,8 +55,8 @@
     } else if (rows) input.rows = rows;
     else input.type = type;
     if (lang) {
-      label.append(element("small", lang === "zh" ? "中文页" : "英文页"));
-      input.lang = lang === "zh" ? "zh-CN" : "en";
+      label.append(element("small", pageLabels[lang]));
+      input.lang = lang === "zh" ? "zh-CN" : lang;
     }
     input.required = required;
     input.autocomplete = "off";
@@ -73,16 +77,16 @@
     return label;
   }
 
-  const blank = () => ({ zh: "", en: "" });
-  function pair(item, key, title, options = {}) {
-    // 兼容旧配置中两种语言共用同一段文字的情况。
+  const blank = (value = "") => Object.fromEntries(codes.map(code => [code, value]));
+  function localized(item, key, title, options = {}) {
+    // 旧配置可缺少日文，或为多种语言共用同一段文字。
     const prior = item[key];
-    const text = typeof prior === "string" ? { zh: prior, en: prior } : prior || blank();
-    const row = element("div", "", "pair");
-    for (const lang of ["zh", "en"]) row.append(field(text, lang, title, { ...options, lang }));
+    const text = typeof prior === "string" ? blank(prior) : prior || blank();
+    const row = element("div", "", "localized");
+    for (const lang of codes) row.append(field(text, lang, title, { ...options, lang }));
     const validate = () => {
       if (options.needsText) {
-        const filled = text.zh?.trim() || text.en?.trim();
+        const filled = codes.some(code => text[code]?.trim());
         row.querySelector("input,textarea").setCustomValidity(filled ? "" : "请至少填写一种语言的" + title + "。");
       }
     };
@@ -143,7 +147,7 @@
 
   function links(items, name) {
     return collection(items, name, () => ({ label: blank(), url: "" }), item => [
-      pair(item, "label", "链接文字", { needsText: true }),
+      localized(item, "label", "链接文字", { needsText: true }),
       field(item, "url", "网址", { link: "url", required: true })
     ]);
   }
@@ -173,12 +177,12 @@
 
   const bio = element("div", "", "block");
   bio.append(
-    pair(profile, "name", "姓名", { needsText: true }),
-    pair(profile, "secondaryName", "另一种语言的姓名"),
-    pair(profile, "field", "身份与专业"),
-    pair(profile, "institution", "学校与院系"),
-    pair(profile, "lab", "实验室（可选）"),
-    pair(profile, "intro", "个人简介", { rows: 5 })
+    localized(profile, "name", "姓名", { needsText: true }),
+    localized(profile, "secondaryName", "另一种语言的姓名"),
+    localized(profile, "field", "身份与专业"),
+    localized(profile, "institution", "学校与院系"),
+    localized(profile, "lab", "实验室（可选）"),
+    localized(profile, "intro", "个人简介", { rows: 5 })
   );
   const settings = element("div", "", "block");
   const draft = element("label", "显示草稿提示（提交后内容仍会公开）");
@@ -189,9 +193,9 @@
   draft.prepend(check);
   settings.append(
     element("h3", "网站设置"),
-    field(config, "defaultLanguage", "首次访问时的语言", { choices: { zh: "中文", en: "English" } }),
-    pair(profile, "cv", "简历页面地址", { link: "cv" }),
-    element("p", "这里可以更换简历链接。修改简历正文请编辑 cv 目录中的文件。"),
+    field(config, "defaultLanguage", "首次访问时的语言", { choices: languages }),
+    localized(profile, "cv", "简历页面地址", { link: "cv" }),
+    element("p", "日文简历地址可留空，日文页会标明并链接英文简历。修改简历正文请编辑 cv 目录中的文件。"),
     draft
   );
   section("index", "个人资料", bio, settings);
@@ -199,36 +203,36 @@
   code.append(
     element("h3", "实验代码（显示在研究方向与论文页）"),
     field(profile, "repository", "GitHub 项目网址（留空隐藏）", { link: "repo" }),
-    pair(profile, "repositoryTitle", "项目名称"),
-    pair(profile, "repositoryNote", "实验说明", { rows: 2 })
+    localized(profile, "repositoryTitle", "项目名称"),
+    localized(profile, "repositoryNote", "实验说明", { rows: 2 })
   );
   section("research", "研究方向", collection(config.interests ??= [], "研究方向",
     () => ({ title: blank(), description: blank() }), item => [
-      pair(item, "title", "研究方向", { needsText: true }),
-      pair(item, "description", "简介", { rows: 3 })
+      localized(item, "title", "研究方向", { needsText: true }),
+      localized(item, "description", "简介", { rows: 3 })
     ]), code);
   section("publications", "论文", collection(config.works ??= [], "论文",
     () => ({ kind: "publication", year: "", title: blank(), authors: "", venue: blank(), description: blank(), links: [] }),
     item => [
       field(item, "year", "年份"),
-      pair(item, "title", "题目", { rows: 2, needsText: true }),
+      localized(item, "title", "题目", { rows: 2, needsText: true }),
       field(item, "authors", "作者（按署名顺序）"),
-      pair(item, "venue", "会议、期刊或投稿状态"),
-      pair(item, "description", "研究问题、方法与结果", { rows: 4 }),
+      localized(item, "venue", "会议、期刊或投稿状态"),
+      localized(item, "description", "研究问题、方法与结果", { rows: 4 }),
       links(item.links ??= [], "论文链接")
     ]));
   section("education", "教育经历", collection(config.education ??= [], "教育经历",
     () => ({ period: "", institution: blank(), degree: blank(), note: blank() }), item => [
       field(item, "period", "起止年月"),
-      pair(item, "institution", "学校", { needsText: true }),
-      pair(item, "degree", "学位与专业"),
-      pair(item, "note", "补充说明", { rows: 2 })
+      localized(item, "institution", "学校", { needsText: true }),
+      localized(item, "degree", "学位与专业"),
+      localized(item, "note", "补充说明", { rows: 2 })
     ]));
   const contact = element("div", "", "block");
   contact.append(
     field(profile, "email", "公开邮箱", { type: "email" }),
     field(profile, "github", "GitHub 个人主页", { link: "url" }),
-    pair(profile, "contactNote", "联系说明", { rows: 3 })
+    localized(profile, "contactNote", "联系说明", { rows: 3 })
   );
   section("contact", "联系方式", contact, links(config.links ??= [], "其他链接"));
   select(sections[0]);
@@ -254,18 +258,17 @@
   function updatePreview(section, lang) {
     previewPage = section.page;
     $("preview-title").textContent = section.title + "预览";
-    for (const code of ["zh", "en"]) $(code).setAttribute("aria-pressed", String(code === lang));
+    for (const code of codes) $(code).setAttribute("aria-pressed", String(code === lang));
   }
   frame.addEventListener("load", () => {
     const doc = frame.contentDocument;
     const section = sections.find(s => s.page === doc?.body?.dataset.page);
-    if (section) updatePreview(section, doc.documentElement.lang === "en" ? "en" : "zh");
+    if (section) updatePreview(section, pageCode(doc.documentElement.lang));
   });
   function showPage(lang) {
     frame.src = "./" + previewPage + ".html?preview=1&lang=" + lang;
   }
-  $("zh").onclick = () => showPage("zh");
-  $("en").onclick = () => showPage("en");
+  for (const code of codes) $(code).onclick = () => showPage(code);
   $("view").onclick = () => {
     if (!valid()) return;
     try { sessionStorage.setItem(previewKey, JSON.stringify(config)); }
@@ -273,8 +276,9 @@
       alert("浏览器阻止了临时存储，暂时无法预览。请在网站中打开编辑器并允许网站存储。");
       return;
     }
-    updatePreview(current, config.defaultLanguage);
-    showPage(config.defaultLanguage === "en" ? "en" : "zh");
+    const lang = pageCode(config.defaultLanguage);
+    updatePreview(current, lang);
+    showPage(lang);
     preview.showModal();
   };
   preview.onclose = () => {
