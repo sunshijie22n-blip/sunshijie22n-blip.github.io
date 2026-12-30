@@ -6,15 +6,17 @@
 
 ## 首页的两阶段路由实验
 
-[中文](https://sunshijie22n-blip.github.io/index.html?lang=zh&v=lab3#tpr) · [English](https://sunshijie22n-blip.github.io/index.html?lang=en&v=lab3#tpr) · [日本語](https://sunshijie22n-blip.github.io/ja/index.html?v=lab3#tpr)
+[中文](https://sunshijie22n-blip.github.io/index.html?lang=zh&v=tpr4#tpr) · [English](https://sunshijie22n-blip.github.io/index.html?lang=en&v=tpr4#tpr) · [日本語](https://sunshijie22n-blip.github.io/ja/index.html?v=tpr4#tpr)
 
-先选「路径 1」或「路径 2」，再点 A–G 中未使用的中继，只会改动所选路径。点正在使用的中继会切换到对应路径。拖动「流量需求」改变总量，「分流比例」控制路径 1 的份额。调到 0% 或 100% 可让全部流量走一条路径，空闲路径显示为虚线。点连线查看负载、时延并调整容量。改过的容量会在对应链路下用琥珀色标出。
+TPR 为每份流量指定中继点。蓝色表示从源节点 S 到中继的第一段，绿色表示从中继到目的节点 T 的第二段。每一段都按最小时延选路，途中可以经过多个节点。
 
-每份流量依次走两段最短时延路径，经过同一链路时负载相加。利用率超过 100% 的链路标红。「优化分流」保留中继，「自动选路」连同中继组合一起比较，目标都是以 1% 的分流步长找到最低峰值利用率。
+- 「经过中继」默认经 C，点 ① 和 ② 分别高亮两段，连线改为显示每跳时延。全程时延为 4 + 5 = 9 ms。点 A–G 换中继。
+- 「最短路径」直接按 S 到 T 的最小时延选路。在同一张网络上比较经 C、经 D 和不指定中继时的完整路径。
+- 「分给多个中继」在 S 分配流量。默认 8 Gb/s 各分一半给 C 和 E。点「经 E」后点 A，两份流量都会经过 S → A。拖动分流滑块，观察这条共用链路的总负载为什么不变。两条路径各自都有前后两段。
 
-「撤销」可退回上一步。在同一标签页切换语言会保留实验设置和最近 30 步撤销记录。「挑战」中需求和容量固定，重试只重置当前关，退出后恢复原实验。
+全程图上显示链路利用率，超过 100% 时标红。点连线查看负载、时延和容量。改变需求或容量后，对照值按相同条件重新计算。「优化分流」保留当前中继，「自动选路」同时比较可选中继组合。两者都以 1% 的分流步长寻找最低峰值利用率。在同一标签页切换语言会保留设置和最近 30 步撤销记录。
 
-这是一个单一需求的教学示例，未模拟排队或丢包。网络和计算逻辑在 [tpr-model.js](./tpr-model.js)，控件、三语文案与关卡在 [tpr.js](./tpr.js)，样式在 [tpr.css](./tpr.css)。静态示意图保留为禁用 JavaScript 时的备用内容。完整的多需求模型和论文实验见 [two-phase-routing](https://github.com/sunshijie22n-blip/two-phase-routing)。
+这是一个单一需求的教学示例，未模拟排队或丢包。网络和计算逻辑在 [tpr-model.js](./tpr-model.js)，操作和三语讲解在 [tpr.js](./tpr.js)，样式在 [tpr.css](./tpr.css)。静态示意图保留为禁用 JavaScript 时的备用内容。完整的多需求模型和论文实验见 [two-phase-routing](https://github.com/sunshijie22n-blip/two-phase-routing)。
 
 ## [打开主页编辑器](https://sunshijie22n-blip.github.io/edit.html)
 

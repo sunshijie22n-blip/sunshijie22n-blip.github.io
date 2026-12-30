@@ -19,11 +19,18 @@ const TPR = (() => {
 
   // All arcs point right, so increasing x is a topological order.
   const order = Object.keys(nodes).sort((a, b) => nodes[a][0] - nodes[b][0]);
+  function segment(start, ids, delay) {
+    return Object.freeze({
+      nodes: Object.freeze([start, ...ids.map(id => id[1])]),
+      edges: Object.freeze(ids),
+      delay
+    });
+  }
   function shortest(start, end) {
     const paths = new Map([[start, { edges: [], delay: 0 }]]);
     for (const from of order) {
       const path = paths.get(from);
-      if (from === end) return path;
+      if (from === end) return segment(start, path.edges, path.delay);
       if (!path) continue;
       for (const edge of edges) {
         if (edge.from !== from) continue;
@@ -35,14 +42,15 @@ const TPR = (() => {
     }
   }
 
+  // A node traversed en route to T is not necessarily a designated relay.
+  const baseline = Object.freeze({ ...shortest("S", "T"), relay: null, legs: Object.freeze([]) });
   const paths = new Map();
   for (const relay of relays) {
     const first = shortest("S", relay);
     const second = shortest(relay, "T");
-    const ids = [...first.edges, ...second.edges];
     paths.set(relay, Object.freeze({
-      relay, edges: Object.freeze(ids), nodes: Object.freeze(["S", ...ids.map(id => id[1])]),
-      delay: first.delay + second.delay
+      ...segment("S", [...first.edges, ...second.edges], first.delay + second.delay),
+      relay, legs: Object.freeze([first, second])
     }));
   }
   function route(relay) {
@@ -80,14 +88,18 @@ const TPR = (() => {
     }
   }
   function evaluate(selected, demand, split = 50, capacities = {}) {
-    checkDemand(demand);
     checkSelection(selected, split);
+    return loadPaths(selected.map(route), demand, selected.length === 1 ? 100 : split, capacities);
+  }
+  function direct(demand, capacities = {}) {
+    return loadPaths([baseline], demand, 100, capacities);
+  }
+  function loadPaths(selected, demand, split, capacities) {
+    checkDemand(demand);
     const limits = capacityMap(capacities);
-    if (selected.length === 1) split = 100;
     // Sum in hundredths to avoid rounding errors at the capacity threshold.
     const loads = Object.create(null);
-    const routes = selected.map((relay, i) => {
-      const path = route(relay);
+    const routes = selected.map((path, i) => {
       const percent = i === 0 ? split : 100 - split;
       const units = demand * percent;
       for (const id of path.edges) loads[id] = (loads[id] || 0) + units;
@@ -156,7 +168,7 @@ const TPR = (() => {
     }
     return { relays: best.pair, split: best.split };
   }
-  return { nodes, relays, edges, route, evaluate, balance, optimize };
+  return { nodes, relays, edges, route, direct, evaluate, balance, optimize };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = TPR;
@@ -167,7 +179,6 @@ function mountTPR(host, lang, preview) {
   if (!host || host.querySelector(".lab")) return;
   const t = (zh, en, ja) => lang === "ja" ? ja : lang === "en" ? en : zh;
   const title = t("两阶段路由", "Two-phase routing", "二段階ルーティング");
-  const pathLabel = t("路径", "Path", "経路");
   const relayLabel = t("中继", "Relay", "中継");
   const peakLabel = t("峰值利用率", "Peak use", "最大利用率");
   const demandLabel = t("流量需求", "Demand", "需要量");
@@ -181,72 +192,55 @@ function mountTPR(host, lang, preview) {
   const undo = t("撤销","Undo","元に戻す");
   const reset = t("重置","Reset","リセット");
   const close = t("关闭","Close","閉じる");
-  const challenge = t("挑战","Challenge","挑戦");
   const fmt = n => Number(n.toFixed(2));
   const pct = n => Number((100*n).toFixed(1))+"%";
   const gb = n => fmt(n)+" Gb/s";
   const pair = link => link.from+" → "+link.to;
   const copy = value => JSON.parse(JSON.stringify(value));
-  const defaults = () => ({relays:["C","E"], active:0, demand:10, split:50, caps:{}, pinned:""});
-  const evaluate = s => TPR.evaluate(s.relays,s.demand,s.split,s.caps);
-  const rounds = [
-    {relays:["C","E"], demand:10, split:85, goal:1,
-      step:t("分散流量","Split the load","負荷を分散"),
-      hint:t("把一部分流量从 C 挪到 E，直到两边都不过载。","Shift traffic from C to E until neither route overloads.","C から E へ負荷を移し、両経路を容量内に。")},
-    {relays:["C","A"], demand:12, split:50, goal:1,
-      step:t("绕开共用瓶颈","Avoid a shared link","共通リンクを回避"),
-      hint:t("两条路径都走 S → A。换一条从 B 出发的路径试试。","Both use S → A. Try a path starting with S → B.","両経路が S → A を通ります。S → B も使ってみましょう。")},
-    {relays:["D","G"], demand:14, split:50, goal:.95,
-      step:t("留出 5% 余量","Leave 5% headroom","5% の余裕を確保"),
-      hint:t("试用 E 和 F，再微调比例，让容量大的路径多承担一些。","Try E and F. Give the higher-capacity route a little more.","E と F を選び、容量の大きい経路に少し多く分配します。")}
-  ];
-  // Keep the free experiment separate from each fixed-demand puzzle.
-  const key = preview ? "tpr-editor-2" : "tpr-sandbox-2";
-  let free = defaults(), exercise = null, level = -1, paused = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const freeHistory = [], taskHistory = [];
-  const current = () => level === -1 ? free : exercise;
-  const valid = s => {
-    if (!s || !Array.isArray(s.relays) || s.relays.length !== 2 || !Number.isInteger(s.split) || ![0,1].includes(s.active) ||
-        typeof s.pinned !== "string" || (s.pinned && !TPR.edges.some(e => e.id === s.pinned)) ||
-        !s.caps || typeof s.caps !== "object" || Array.isArray(s.caps)) return false;
-    try { evaluate(s); return true; } catch { return false; }
+  const pathText = path => path.nodes.join(" → ");
+  const via = m => t("经 "+m,"Via "+m,m+" 経由");
+  const phaseNames = [t("第一段","Phase 1","第1段階"), t("第二段","Phase 2","第2段階")];
+  const modes = {
+    direct:t("最短路径","Shortest path","最短経路"),
+    relay:t("经过中继","One relay","中継点を選ぶ"),
+    split:t("分给多个中继","Split traffic","分けて送る")
   };
+  const defaults = () => ({mode:"relay",phase:-1,relays:["C","E"],active:0,demand:8,split:50,caps:{},pinned:""});
+  const evaluate = s => s.mode==="direct" ? TPR.direct(s.demand,s.caps) :
+    TPR.evaluate(s.mode==="split" ? s.relays : [s.relays[0]],s.demand,s.split,s.caps);
+  const key = preview ? "tpr-editor-explain" : "tpr-explain";
+  let state = defaults(), paused = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let result, message="", hoverLink="", hoverRelay="", flowKey="";
+  const stack=[];
+  const current=()=>state;
+  function valid(s) {
+    if (!s || !Object.hasOwn(modes,s.mode) || ![-1,0,1].includes(s.phase) ||
+        !Array.isArray(s.relays) || s.relays.length!==2 || !Number.isInteger(s.split) ||
+        ![0,1].includes(s.active) || typeof s.pinned!=="string" ||
+        (s.pinned && !TPR.edges.some(e=>e.id===s.pinned)) || !s.caps) return false;
+    try {TPR.evaluate(s.relays,s.demand,s.split,s.caps);return true;} catch {return false;}
+  }
   function restore() {
     try {
-      const data = JSON.parse(sessionStorage.getItem(key));
-      if (!valid(data?.free)) return;
-      free = data.free;
-      const restoreStack = (stack, saved, check) => {
-        stack.length = 0;
-        if (Array.isArray(saved)) stack.push(...saved.slice(-30).filter(check));
-      };
-      restoreStack(freeHistory, data.freeHistory, valid);
-      if (typeof data.paused === "boolean") paused = data.paused;
-      const task = Number.isInteger(data.level) && rounds[data.level];
-      const validTask = s => task && valid(s) && s.demand === task.demand && !Object.keys(s.caps).length &&
-        (data.level !== 0 || s.relays.join("") === task.relays.join(""));
-      if (validTask(data.exercise)) {
-        level = data.level;
-        exercise = data.exercise;
-        restoreStack(taskHistory, data.taskHistory, validTask);
-      } else { level = -1; exercise = null; taskHistory.length = 0; }
-    } catch { /* A tab without storage can still use the lab. */ }
+      const data=JSON.parse(sessionStorage.getItem(key));
+      if(!valid(data?.state))return;
+      state=data.state;
+      stack.length=0;
+      if(Array.isArray(data.stack))stack.push(...data.stack.slice(-30).filter(valid));
+      if(typeof data.paused==="boolean")paused=data.paused;
+    } catch {}
   }
   function save() {
-    try { sessionStorage.setItem(key, JSON.stringify({free,exercise,level,paused,freeHistory,taskHistory})); } catch {}
+    try {sessionStorage.setItem(key,JSON.stringify({state,stack,paused}));}catch{}
   }
   restore();
-  const history = () => level < 0 ? freeHistory : taskHistory;
-  let result, message = "", hoverLink = "", hoverRelay = "", hint = false, flowKey = "";
   const icons = {
     pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
     play:'<path d="m7 4 12 8-12 8Z" fill="currentColor"/>',
     undo:'<path d="m8 4-5 5 5 5M3 9h11a5 5 0 0 1 0 10h-4"/>',
     reset:'<path d="M4 11a8 8 0 1 1 2.2 7.1M4 4v7h7"/>',
-    flag:'<path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
     close:'<path d="m6 6 12 12M6 18 18 6"/>',
     info:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12.5 12 14M12 17v.15"/>',
-    edit:'<path d="M4 20l1-5 12-12 4 4L9 19ZM14 6l4 4"/>'
   };
   const icon = id => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id]}</svg>`;
   const tool = (id,name,svg=id) => `<button type="button" class="lab-icon" data-action="${id}" title="${name}" aria-label="${name}">${icon(svg)}</button>`;
@@ -263,18 +257,25 @@ function mountTPR(host, lang, preview) {
   lab.setAttribute("aria-label",title);
   lab.innerHTML = `
     <div class="lab-head">
-      <h2>${title}</h2>${tool("info",info)}
+      <h2>${title} <span>TPR</span></h2>${tool("info",info)}
       <div class="lab-space"></div>
       ${tool("undo",undo)}${tool("motion",pause,"pause")}${tool("reset",reset)}
     </div>
-    <div class="lab-round" hidden><div class="lab-round-top"><strong></strong><span></span></div><p></p></div>
-    <div class="lab-paths" role="group" aria-label="${t("选择要修改的路径","Choose a path to edit","編集する経路を選択")}">
+    <p class="lab-definition">${t(
+      "TPR 为每份流量指定一个中继点。先从起点到中继，再从中继到终点，两段各走时延最短的路径。",
+      "TPR sends each share of traffic to a chosen relay, then on to the destination. Each phase takes the lowest-delay path.",
+      "TPR では、まず送信元から指定した中継点へ、次に中継点から宛先へ送ります。各区間で遅延が最小の経路を通ります。")}</p>
+    <div class="lab-modes" role="group" aria-label="${t("比较路由方式","Compare routing methods","経路の比較")}">
+      ${Object.entries(modes).map(([id,name])=>`<button type="button" data-mode="${id}">${name}</button>`).join("")}
+    </div>
+    <div class="lab-direct" hidden></div>
+    <div class="lab-paths" role="group">
       ${[0,1].map(i => `<button class="lab-path" type="button" data-slot="${i}">
-        <span class="lab-path-top"><b>${pathLabel} ${i+1}</b>${icon("edit")}<span></span></span>
+        <span class="lab-path-top"><b></b><span></span></span>
         <span class="lab-via"></span>
       </button>`).join("")}
     </div>
-    <div class="lab-help" aria-live="polite"></div>
+    <div class="lab-help"></div>
     <div class="lab-map">
       <div class="lab-nodes" role="group" aria-label="${relayLabel}"></div>
       <svg class="lab-network" viewBox="0 0 500 268" role="group" aria-label="${linkLabel}">
@@ -284,28 +285,31 @@ function mountTPR(host, lang, preview) {
         <g class="lab-labels" pointer-events="none" aria-hidden="true"></g>
       </svg>
     </div>
-    <div class="lab-summary" role="status" aria-atomic="true">
-      <span>${peakLabel} <b></b></span><span></span>
+    <div class="lab-insight" aria-live="polite" aria-atomic="true">
+      <div class="lab-summary"><strong></strong><span></span></div>
+      <p></p><button type="button" data-action="explain"></button>
     </div>
     <div class="lab-inspector" hidden>
       <div class="lab-details"><strong></strong><span></span>${tool("unpin",close,"close")}</div>
       ${control("capacity",capacityLabel,1,20)}
     </div>
     ${control("demand",demandLabel,0,20)}
-    ${control("split",splitLabel,0,100)}
+    <div class="lab-split">${control("split",splitLabel,0,100)}</div>
     <div class="lab-actions">
       <button type="button" data-action="balance">${t("优化分流","Best split","分配を最適化")}</button>
       <button type="button" data-action="optimize">${t("自动选路","Best routes","経路を最適化")}</button>
-      <button type="button" data-action="challenge">${icon("flag")}${challenge}</button>
-      <button type="button" data-action="hint">${t("提示","Hint","ヒント")}</button>
-      <button type="button" data-action="next"></button>
-      <button type="button" data-action="exit">${t("退出挑战","Exit","終了")}</button>
     </div>
     <dialog aria-labelledby="lab-about">
       <div class="lab-head"><h2 id="lab-about">${title} · TPR</h2><div class="lab-space"></div>${tool("close",close)}</div>
-      <p>${t("从 S 到 T 的流量分为两份。每份先沿最短时延路径到达选定的中继，再沿最短时延路径到 T。共用链路时两份负载相加。","Traffic from S to T is split into two flows. Each takes a minimum-delay path to its relay, then another to T. Shared links carry the sum of both flows.","S から T への通信を二つに分け、各フローを中継ノードまで、そこから T まで、それぞれ最小遅延の経路で運びます。共通リンクでは負荷を合算します。")}</p>
-      <p>${t("先选路径 1 或 2，再点 A–G 更换中继。点击已选中继会选中对应的路径。分流比例表示路径 1 的份额，调到 0% 或 100% 可以只走一条路径。虚线表示没有流量的路径。","Pick path 1 or 2, then click A–G to reroute it. Clicking an assigned relay selects that path. Split controls path 1. Set it to 0% or 100% for a single path. Dashed paths carry no flow.","経路 1 または 2 を選び、A〜G で中継を変更します。使用中の中継を押すとその経路を選択します。分配比率は経路 1 の割合です。0% または 100% で単一経路になり、流量のない経路は破線になります。")}</p>
-      <p>${t("连线上的百分比是负载除以容量，超过 100% 时标红。点线可调容量，改过的容量标在百分比下方。优化分流保留中继，自动选路会同时选择中继和分流比例。两者均按 1% 步长最小化峰值利用率。","Link labels show load divided by capacity. Red means above 100%. Click a link to edit capacity. Custom capacities appear below the percentages. Best split keeps the relays. Best routes also chooses relays. Both minimize peak utilization in 1% steps.","リンクの数値は負荷を容量で割った利用率で、100% を超えると赤くなります。リンクを押すと容量を変更できます。変更後の容量は利用率の下に表示されます。分配の最適化では中継を固定し、経路の最適化では中継も選びます。分配は 1% 刻みです。")}</p>
+      <p>${t("两阶段路由（Two-Phase Routing）在源节点 S 就决定发给每个中继的份额。每份流量都先到指定中继，再到目的地 T。一段可以经过多个节点。这里向一个或两个中继发送，实际模型可以使用更多中继。",
+       "In two-phase routing, the source S decides how much to send to each relay. Each share travels to its relay and then to T. Either phase can span several links. This example allows one or two relays. The model can use more.",
+       "二段階ルーティング（Two-Phase Routing）では、送信元 S で各中継点に送る割合を決めます。各フローは指定の中継点を経て T に届きます。どちらの区間も複数のリンクを通ることがあります。この例では中継点を二つまで選べますが、モデルではさらに多くの中継点を使えます。")}</p>
+      <p>${t("蓝色表示到中继的第一段，绿色表示从中继出发的第二段。线上的百分比是流量除以容量，超过 100% 表示过载。两份流量经过同一条链路时要相加。点任一段可单独查看每跳的时延。",
+        "Blue leads to the relay and green leads from it. Link use is load divided by capacity. Loads add up on shared links. Red indicates more than 100% use. Select a phase to see the delay on each link.",
+        "青は中継点まで、緑は中継点から先の区間です。共通リンクでは流量を合算します。流量を容量で割った利用率が 100% を超えると赤で表示します。区間を選ぶと各リンクの遅延を確認できます。")}</p>
+      <p>${t("在分流视图，优化分流固定中继，自动选路还会更换中继。两者都以 1% 的步长寻找最低的峰值利用率。时延差只计算实际有流量的路径。",
+        "In the split view, Best split keeps the relays. Best routes can change them. Both minimize peak link use in 1% increments. The delay gap compares paths carrying traffic.",
+        "分配の最適化では中継点を固定し、経路の最適化では中継点も選び直します。どちらも比率を 1% 刻みで調べて最大利用率を最小化します。遅延差は実際に流量のある経路で比較します。")}</p>
       <div class="lab-detail-paths"></div>
       <table><caption>${t("全部链路","All links","リンク一覧")}</caption>
         <thead><tr><th>${linkLabel}</th><th>${t("负载 / 容量","Load / capacity","負荷 / 容量")} (Gb/s)</th>
@@ -317,7 +321,6 @@ function mountTPR(host, lang, preview) {
     </dialog>`;
   const $ = selector => lab.querySelector(selector);
   const action = name => $(`[data-action="${name}"]`);
-  const svg = $(".lab-network");
   const dialog = $("dialog");
   const controls = {};
   const wires = new Map(), nodes = new Map();
@@ -325,60 +328,87 @@ function mountTPR(host, lang, preview) {
   const coordinate = id => TPR.nodes[id].join(",");
   const line = route => "M" + route.nodes.map(coordinate).join("L");
   const peakOf = data => data.links.find(link=>link.utilization === data.maxUtilization);
-  const success = () => level >= 0 && result.maxUtilization <= rounds[level].goal;
 
-  // A selected path is an explicit edit target. A relay already in use
-  // selects its own path. Assigning another never changes the other slot.
+  // A phase isolates one leg visually. It never changes the offered load.
+  function switchMode(mode) {
+    if(state.mode===mode && state.phase===-1)return;
+    change(s=>{s.mode=mode;s.phase=-1;s.active=0;s.pinned="";});
+  }
   function choose(id) {
-    if (level === 0) return;
-    const s = current(), assigned = s.relays.indexOf(id);
-    if (assigned !== -1) { selectSlot(assigned); return; }
-    change(() => { s.relays[s.active] = id; });
+    const i=state.relays.indexOf(id);
+    if(state.mode==="split" && i!==-1) {
+      change(s=>{s.active=i;s.pinned="";},"",false);
+      return;
+    }
+    change(s=>{
+      if(s.mode==="direct")s.mode="relay";
+      if(s.mode==="split")s.relays[s.active]=id;
+      else if(i===1)s.relays.reverse();
+      else s.relays[0]=id;
+      s.pinned="";
+    });
   }
-  function selectSlot(i) {
-    current().active = i;
-    message = "";
-    hoverRelay = "";
-    render();
+  for (const button of lab.querySelectorAll(".lab-modes button")) {
+    button.onclick=()=>switchMode(button.dataset.mode);
   }
-  for (const [i,card] of Array.from(lab.querySelectorAll(".lab-path")).entries()) {
-    card.onclick = () => selectSlot(i);
+  const cards=Array.from(lab.querySelectorAll(".lab-path"));
+  cards.forEach((card,i)=>{
+    card.onclick=()=>{
+      if(state.mode==="split")choose(state.relays[i]);
+      else change(s=>{s.phase=s.phase===i?-1:i;s.pinned="";});
+    };
+  });
+
+  // Color always means phase, even when multiple relays carry traffic.
+  function teachRoute() {
+    const s=state, r=result.routes[0], multi=s.mode==="split", direct=s.mode==="direct";
+    lab.dataset.mode=s.mode;
+    for(const button of lab.querySelectorAll(".lab-modes button")) {
+      button.setAttribute("aria-pressed",String(s.mode===button.dataset.mode));
+    }
+    $(".lab-direct").hidden=!direct;
+    $(".lab-paths").hidden=direct;
+    if(direct) {
+      $(".lab-direct").innerHTML=`<span>${t("从起点直接选路到终点","Lowest delay from S to T","S から T への最小遅延経路")}</span><b>${pathText(r)}</b><strong>${r.delay} ms</strong>`;
+      return;
+    }
+    $(".lab-paths").setAttribute("aria-label",multi ?
+      t("选择要更换的中继","Choose which relay to replace","変更する中継点を選択"):
+      t("单独查看一段","Inspect either phase","区間ごとに見る"));
+    cards.forEach((card,i)=>{
+      const q=multi?result.routes[i]:r.legs[i];
+      const left=card.querySelector(".lab-path-top b"), right=card.querySelector(".lab-path-top span");
+      const path=card.querySelector(".lab-via");
+      card.setAttribute("aria-pressed",String(multi?s.active===i:s.phase===i));
+      if(multi) {
+        left.textContent=via(q.relay);
+        right.textContent=gb(q.flow);
+        path.innerHTML=`<span>${q.legs[0].nodes.slice(0,-1).join(" → ")} → </span><strong>${q.relay}</strong><span> → ${q.legs[1].nodes.slice(1).join(" → ")}</span>`;
+        card.title=pathText(q)+" · "+q.delay+" ms";
+      } else {
+        left.textContent=(i===0?"① ":"② ")+(i===0?t("到中继 ","To relay ","中継点 ")+r.relay+(lang==="ja"?" まで":""):t("到终点 T","To T","宛先 T まで"));
+        right.textContent=q.delay+" ms";
+        path.textContent=pathText(q);
+        card.title=phaseNames[i]+" · "+pathText(q);
+      }
+    });
   }
   function showHelp() {
-    const s = current(), name = pathLabel+" "+(s.active+1);
-    const help = $(".lab-help"), ghost = $(".lab-ghost");
+    const s=state, help=$(".lab-help"),ghost=$(".lab-ghost");
     ghost.removeAttribute("d");
-    const edge = result.links.find(e=>e.id === hoverLink);
-    if (edge) {
-      help.textContent = pair(edge)+" · "+edge.load+" / "+edge.capacity+" Gb/s · "+pct(edge.utilization)+" · "+edge.delay+" ms";
-    } else if (hoverRelay && s.relays.includes(hoverRelay) && level !== 0) {
-      const slot = s.relays.indexOf(hoverRelay);
-      const label = pathLabel+" "+(slot+1);
-      help.textContent = slot===s.active ?
-        t(label+" 已选中，点其他空闲节点更换中继。",label+" selected. Pick an unused relay.",label+" を編集中。別の中継ノードを選択できます。") :
-        t("点击 "+hoverRelay+" 切换到"+label+"，保留当前路线。","Select "+label+" without changing the routes.",hoverRelay+" を押すと "+label+" の編集に切り替わります。");
-    } else if (hoverRelay && level !== 0) {
-      const next = copy(s);
-      next.relays[s.active] = hoverRelay;
-      const score = evaluate(next).maxUtilization;
-      ghost.setAttribute("d",line(TPR.route(hoverRelay)));
-      ghost.dataset.slot = s.active;
-      help.textContent = name+" → "+hoverRelay+" · "+peakLabel+" "+pct(result.maxUtilization)+" → "+pct(score);
-    } else if (message) {
-      help.textContent = message;
-    } else if (level === 0) {
-      help.textContent = t("本关只调分流比例，路径固定。","Routes are fixed. Adjust the split.","このステージでは分配比率だけを変えます。");
-    } else if (!s.demand) {
-      help.textContent = t("需求为零，调高流量让数据包开始传输。","Increase demand to send traffic.","需要量を増やすと通信が始まります。");
-    } else if (!result.routes[s.active].flow) {
-      help.textContent = name+t(" 当前为 0%，拖动分流滑块启用。"," is at 0%. Move the split slider to use it."," は 0% です。分配比率を調整してください。");
-    } else {
-      help.textContent = t("点 A–G 更改"+name+"，点连线查看负载",
-        "Pick A–G to reroute path "+(s.active+1)+". Tap a link to inspect.",
-        "A〜G で"+name+" を変更。リンクを押して負荷を確認");
-    }
+    const edge=result.links.find(l=>l.id===hoverLink);
+    if(edge) {
+      help.textContent=pair(edge)+" · "+edge.load+" / "+gb(edge.capacity)+" · "+pct(edge.utilization)+" · "+edge.delay+" ms";
+    } else if(hoverRelay && !(s.mode==="split" && s.relays.includes(hoverRelay))) {
+      const r=TPR.route(hoverRelay);
+      const part=s.phase===-1?r:r.legs[s.phase];
+      ghost.setAttribute("d",line(part));
+      help.textContent=via(hoverRelay)+" · "+pathText(part)+" · "+part.delay+" ms";
+    } else if(message)help.textContent=message;
+    else if(s.mode==="direct")help.textContent=t("点 A–G 指定中继，看看路径怎么变。","Pick A–G as a relay to change the route.","A〜G を押して中継点を指定できます。");
+    else if(s.mode==="split")help.textContent=t("点 A–G 替换中继 "+s.relays[s.active]+"，拖动滑块分流。","Tap A–G to replace "+s.relays[s.active]+". Drag to split the traffic.","A〜G で中継点 "+s.relays[s.active]+" を変更し、比率を調整できます。");
+    else help.textContent=t("点 ① ② 分段看，点 A–G 换中继，点连线看负载。","Tap ① or ② to trace a phase. Pick A–G to change relay.","① ② で区間を表示。A〜G で中継点を変更。");
   }
-
   for (const [id,[x,y]] of Object.entries(TPR.nodes)) {
     const terminal = id === "S" || id === "T";
     const node = document.createElement(terminal ? "span" : "button");
@@ -402,6 +432,7 @@ function mountTPR(host, lang, preview) {
   function selectLink(id) {
     const s = current();
     s.pinned = s.pinned === id ? "" : id;
+    if (s.pinned) s.phase=-1;
     hoverLink = message = "";
     render();
   }
@@ -440,76 +471,105 @@ function mountTPR(host, lang, preview) {
     wires.set(id,{wire,tag,label,badge,custom,limit,hit});
   }
 
-  // Keep packet elements separate from link geometry and touch targets.
-  // Changing demand must never hide a link or recreate its hit area.
-  const packets = [[],[]];
-  function drawFlows() {
-    const nextKey = current().relays.join("");
-    if (flowKey !== nextKey) {
-      flowKey = nextKey;
-      const group = $(".lab-packets");
-      group.replaceChildren();
-      result.routes.forEach((route,i) => {
-        const seconds = route.delay*.45;
-        const path = line(route);
-        packets[i] = [0,4,2,6,1,5,3,7].map(offset=>{
-          const dot = vector(group,"circle",{r:4.9,"data-slot":i});
-          vector(dot,"animateMotion",{path,dur:seconds+"s",begin:"-"+(offset+0.25*i)*seconds/8+"s",repeatCount:"indefinite"});
-          return dot;
-        });
-      });
-    }
-    result.routes.forEach((route,i) => {
-      packets[i].forEach((dot,k) => {dot.style.display = k < Math.ceil(route.flow/1.65) ? "" : "none";});
-    });
-  }
 
-  function drawNetwork() {
-    const s = current();
-    for (const [id,button] of nodes) {
-      const slot = s.relays.indexOf(id);
-      button.dataset.slot = slot;
-      button.classList.toggle("lab-active",slot===s.active);
-      button.setAttribute("aria-pressed",String(slot!==-1));
-      button.disabled = level === 0;
+  // One moving point travels all the way to T. Its color changes only
+  // at its designated relay. Relative hop times follow the link delays.
+  const dots=[];
+  let animID=0, lastFrame=0, elapsed=0;
+  function positionDots() {
+    for(const dot of dots) {
+      const at=(elapsed/dot.duration+dot.offset)%1 * dot.path.delay;
+      let time=at;
+      const step=dot.links.find(l=>{ if(time<l.delay)return true;time-=l.delay;return false; }) || dot.links.at(-1);
+      const [x,y]=TPR.nodes[step.from], [X,Y]=TPR.nodes[step.to];
+      const u=Math.min(time/step.delay,1);
+      dot.el.setAttribute("cx",x+(X-x)*u);
+      dot.el.setAttribute("cy",y+(Y-y)*u);
+      dot.el.dataset.slot=dot.fixed || (at<dot.cut ? "0":"1");
     }
-    for (const link of result.links) {
-      const {wire,tag,label,badge,custom,limit,hit} = wires.get(link.id);
-      const used = result.routes.map(r=>r.edges.includes(link.id));
-      const active = result.routes.map((r,i)=>used[i] && r.flow>0);
-      const hot = link.utilization>1;
-      const slot = active[0]&&active[1] ? "both" : active[0] ? "0" : active[1] ? "1" :
-        used[0] ? "0" : used[1] ? "1" : "none";
-      wire.dataset.slot = tag.dataset.slot = slot;
+  }
+  function tick(now) {
+    animID=0;
+    if(paused||!dots.length||document.hidden)return;
+    if(now-lastFrame>=30) {
+      elapsed+=Math.min(now-lastFrame,75);
+      lastFrame=now;
+      positionDots();
+    }
+    animID=requestAnimationFrame(tick);
+  }
+  function syncMotion() {
+    if(animID)cancelAnimationFrame(animID);
+    animID=0;
+    if(!paused && dots.length && !document.hidden) {
+      lastFrame=performance.now();
+      animID=requestAnimationFrame(tick);
+    }
+  }
+  document.addEventListener("visibilitychange",syncMotion);
+  function drawFlows() {
+    const nextKey=state.mode+state.phase+result.routes.map(r=>r.relay+":"+Math.ceil(r.flow/2)).join(",");
+    if(nextKey===flowKey)return;
+    const group=$(".lab-packets");
+    flowKey=nextKey;
+    dots.length=0;
+    group.replaceChildren();
+    result.routes.forEach((r,i)=>{
+      if(!r.flow)return;
+      const focus=state.phase!==-1;
+      const path=focus?r.legs[state.phase]:r;
+      const links=path.edges.map(id=>result.links.find(l=>l.id===id));
+      const count=Math.min(8,Math.ceil(r.flow/(focus?4:2)));
+      const fixed=!r.relay?"direct":focus?String(state.phase):"";
+      const duration=path.delay*480;
+      for(let k=0;k<count;k++) {
+        const el=vector(group,"circle",{r:5.4});
+        dots.push({el,path,links,duration,cut:r.legs[0]?.delay,fixed,offset:(k+.21+i*.35)/count});
+      }
+    });
+    positionDots();
+    syncMotion();
+  }
+  function drawNetwork() {
+    const s=state, focus=s.phase!==-1;
+    const part=focus?result.routes[0].legs[s.phase]:null;
+    for(const [id,button] of nodes) {
+      const slot=result.routes.findIndex(r=>r.relay===id);
+      button.classList.toggle("lab-active",slot===s.active);
+      button.classList.toggle("lab-faint",focus && !part.nodes.includes(id));
+      button.setAttribute("aria-pressed",String(slot!==-1));
+    }
+    for(const link of result.links) {
+      const {wire,tag,label,badge,custom,limit,hit}=wires.get(link.id);
+      const used=result.routes.filter(r=>r.edges.includes(link.id));
+      const loaded=used.filter(r=>r.flow);
+      const phaseSet=new Set((loaded.length?loaded:used).map(r=>!r.relay?"direct":r.legs[0].edges.includes(link.id)?"0":"1"));
+      const slot=phaseSet.size>1?"both":[...phaseSet][0]??"none";
+      const hot=link.utilization>1 && !focus;
+      const visible=!focus || part.edges.includes(link.id);
+      wire.dataset.slot=tag.dataset.slot=slot;
       wire.classList.toggle("lab-zero",!link.load);
       wire.classList.toggle("lab-selected",link.id===s.pinned);
-      for(const item of [wire,tag]) item.classList.toggle("lab-hot",hot);
+      wire.classList.toggle("lab-faint",!visible);
+      for(const item of [wire,tag])item.classList.toggle("lab-hot",hot);
       wire.setAttribute("aria-pressed",String(s.pinned===link.id));
-      wire.setAttribute("aria-label",linkLabel+" "+pair(link)+", "+link.load+" / "+link.capacity+" Gb/s, "+pct(link.utilization)+(hot?", "+overload:""));
-      const adjusted = Object.hasOwn(s.caps,link.id);
-      tag.style.display = hit.style.display = link.load || adjusted || s.pinned===link.id ? "" : "none";
-      custom.style.display = adjusted ? "" : "none";
-      limit.textContent = adjusted ? gb(link.capacity) : "";
-      hit.setAttribute("height",adjusted ? 45 : 28);
-      const percent = Math.round(link.utilization*100);
-      const value = hot && percent===100 ? ">100" : percent===0 && link.load ? "<1" : percent;
-      label.textContent = (hot && percent>100 ? "!" : "")+value+"%";
-      badge.setAttribute("x",hot ? -35 : -29);
-      badge.setAttribute("width",hot ? 70 : 58);
+      wire.setAttribute("aria-label",linkLabel+" "+pair(link)+", "+link.delay+" ms, "+link.load+" / "+gb(link.capacity)+", "+pct(link.utilization)+(link.utilization>1?", "+overload:""));
+      const adjusted=!focus && Object.hasOwn(s.caps,link.id);
+      tag.style.display=hit.style.display=visible && (focus||link.load||adjusted||s.pinned===link.id)?"":"none";
+      custom.style.display=adjusted?"":"none";
+      limit.textContent=adjusted?gb(link.capacity):"";
+      hit.setAttribute("height",adjusted?45:28);
+      const percent=Math.round(link.utilization*100);
+      const value=hot && percent===100?">100":percent===0&&link.load?"<1":percent;
+      label.textContent=focus?link.delay+" ms":(hot&&percent>100?"!":"")+value+"%";
+      badge.setAttribute("x",hot?-35:-29);
+      badge.setAttribute("width",hot?70:58);
     }
     drawFlows();
   }
 
-  function status() {
-    const s = current(), peak = peakOf(result);
-    const count = result.links.filter(e=>e.utilization>1).length;
-    const summary = $(".lab-summary");
-    summary.classList.toggle("lab-hot", count>0);
-    summary.classList.toggle("lab-warn", !count && level>=0 && !success());
-    summary.querySelector("b").textContent = pct(result.maxUtilization);
-    const warning = count ? t(count+" 条过载",count+" overloaded","過負荷 "+count+" 本")+" · " : "";
-    summary.lastElementChild.textContent = !s.demand ? t("暂无流量","No traffic","トラヒックなし") :
-      warning+pair(peak)+" "+peak.load+" / "+gb(peak.capacity);
+  function inspectLink() {
+    const s=state;
     const inspected = result.links.find(link=>link.id===s.pinned);
     $(".lab-inspector").hidden = !inspected;
     if (inspected) {
@@ -519,54 +579,118 @@ function mountTPR(host, lang, preview) {
       $(".lab-details strong").textContent = pair(l);
       $(".lab-details span").textContent = math+l.load+" / "+gb(l.capacity)+" · "+pct(l.utilization)+" · "+l.delay+" ms";
       $(".lab-details").classList.toggle("lab-hot", l.utilization>1);
-      controls.capacity.set(l.capacity,gb(l.capacity),level>=0);
+      controls.capacity.set(l.capacity,gb(l.capacity),false);
+    }
+  }
+
+
+  // Narrate the actual selected path and recompute the comparison at the
+  // same demand and capacities. Inspecting one phase preserves all loads.
+  function explain() {
+    const s=state, [r,q]=result.routes;
+    const peak=peakOf(result), load=gb(s.demand);
+    const m=r.relay, n=q?.relay;
+    const summary=$(".lab-summary strong"), detail=$(".lab-summary span");
+    const note=$(".lab-insight p"), next=action("explain");
+    next.hidden=false;
+    detail.classList.toggle("lab-hot",s.phase===-1 && result.maxUtilization>1);
+    detail.textContent=peakLabel+" "+pct(result.maxUtilization);
+    const delay=t("全程","Total delay","合計遅延");
+    if(!m) {
+      summary.textContent=delay+" "+r.delay+" ms";
+      note.textContent=t(
+        "S 选择到 T 时延最短的路径，途中经过 D。指定中继 "+s.relays[0]+" 后，路径会怎样变？",
+        "S chooses the fastest path to T. It passes through D along the way. What if S must go via "+s.relays[0]+"?",
+        "S から T までの遅延を最小にすると、途中で D を通ります。中継点に "+s.relays[0]+" を指定するとどうなるでしょうか。");
+      next.textContent=t("指定中继 ","Try relay ","中継点 ")+s.relays[0]+(lang==="ja"?" を指定":"")+" →";
+      next.onclick=()=>switchMode("relay");
+    } else if(!q) {
+      const [a,b]=r.legs;
+      if(s.phase!==-1) {
+        const leg=r.legs[s.phase];
+        const times=leg.edges.map(id=>result.links.find(l=>l.id===id).delay);
+        summary.textContent=phaseNames[s.phase]+" · "+pathText(leg);
+        detail.textContent=(times.length>1?times.join(" + ")+" = ":"")+leg.delay+" ms";
+        const hops=leg.edges.length;
+        note.textContent=s.phase===0?
+          t("S 把 "+load+" 发往中继 "+m+"。这 "+hops+" 跳都属于第一段，下一段从 "+m+" 出发。",
+            "S sends "+load+" to "+m+". "+(hops===1?"That hop is":"All "+hops+" hops are")+" part of phase 1. Phase 2 starts at "+m+".",
+            "S から中継点 "+m+" へ "+load+" を送ります。ここまでの "+hops+" ホップが第1段階です。"):
+          t(m+" 把收到的 "+load+" 继续发往 T。两段传送的是同一份流量，全程用时 "+r.delay+" ms。",
+            m+" forwards the same "+load+" to T. The two delays add up to "+r.delay+" ms.",
+            m+" は受け取った "+load+" をそのまま T に転送します。両区間の遅延の合計は "+r.delay+" ms です。");
+        next.textContent=(s.phase===0?t("看第二段","Trace phase 2","第2段階を見る"):t("看全程","See both phases","全経路を見る"))+" →";
+        next.onclick=()=>change(x=>{x.phase=s.phase===0?1:-1;});
+      } else {
+        summary.textContent=delay+" "+a.delay+" + "+b.delay+" = "+r.delay+" ms";
+        const same=r.nodes.join("")===TPR.direct(s.demand,s.caps).routes[0].nodes.join("");
+        if(same) {
+          note.textContent=t(
+            "D 正好在最短路径上。指定 D 后，经过的链路不变，但 D 是两段的分界点。",
+            "D lies on the shortest path. Choosing D as the relay keeps the same links and makes D the boundary between phases.",
+            "D はもともと最短経路上にあります。D を指定しても経路は変わらず、D が二つの区間の境目になります。");
+        } else if(peak.utilization>1) {
+          note.textContent=t(
+            "全部 "+load+" 都经 "+m+"，但 "+pair(peak)+" 只能承载 "+gb(peak.capacity)+"。试试在起点 S 分流。",
+            "All "+load+" go via "+m+", but "+pair(peak)+" can carry only "+gb(peak.capacity)+". Try splitting at S.",
+            load+" をすべて "+m+" 経由で送ると、"+pair(peak)+" の容量 "+gb(peak.capacity)+" を超えます。S で分けてみましょう。");
+        } else {
+          note.textContent=t(
+            "这 "+load+" 先送到 "+m+"，再由 "+m+" 送往 T。每一段都单独选时延最短的路径。",
+            "The same "+load+" travel from S to "+m+" and then to T. Each phase uses its own minimum-delay path.",
+            load+" がまず "+m+" に届き、次に "+m+" から T へ進みます。各区間で最小遅延の経路を選びます。");
+        }
+        const other=s.relays[1];
+        next.textContent=t("分给 "+m+" 和 "+other,"Split via "+m+" and "+other,m+" と "+other+" に分配")+" →";
+        next.onclick=()=>change(x=>{x.mode="split";x.active=1;x.pinned="";if(x.split===0||x.split===100)x.split=50;});
+      }
+    } else {
+      const base=TPR.evaluate([m],s.demand,100,s.caps);
+      const shared=result.links.filter(l=>r.edges.includes(l.id)&&q.edges.includes(l.id))
+        .sort((x,y)=>y.utilization-x.utilization)[0];
+      const gap=Math.abs(r.delay-q.delay);
+      summary.textContent=via(m)+" "+r.delay+" ms · "+via(n)+" "+q.delay+" ms";
+      if(!r.flow||!q.flow) {
+        const one=r.flow?m:n;
+        note.textContent=t("现在所有流量都经 "+one+"。拖动比例滑块，让两条路径都承担流量。",
+          "All traffic goes via "+one+". Drag the split slider to use both paths.",
+          "現在はすべて "+one+" 経由です。比率を調整すると両経路に流れます。");
+      } else if(shared) {
+        const eq=fmt(r.flow)+" + "+fmt(q.flow)+" = "+load;
+        note.textContent=t("两份流量都经过 "+pair(shared)+"，负载仍为 "+eq+"。只改比例无法减轻这条链路的负载。",
+          "Both shares use "+pair(shared)+", so it still carries "+eq+". Changing the split alone cannot reduce that load.",
+          "両経路が "+pair(shared)+" を通るため、負荷は "+eq+" です。比率を変えてもこの負荷は減りません。");
+      } else {
+        const compare=pct(base.maxUtilization)+" → "+pct(result.maxUtilization);
+        note.textContent=t(
+          "S 把 "+load+" 分给 "+m+" 和 "+n+"，每份仍走两段。相比只经 "+m+"，峰值利用率 "+compare+"。路径时延差 "+gap+" ms。",
+          "S splits "+load+". Each share takes two phases. Peak use changes from "+pct(base.maxUtilization)+" via "+m+" alone to "+pct(result.maxUtilization)+". Delay gap "+gap+" ms.",
+          "S で "+load+" を分け、どちらも二段階で送ります。"+m+" だけの場合と比べて最大利用率は "+compare+"。遅延差は "+gap+" ms です。");
+      }
+      next.hidden=true;
+    }
+    if(!s.demand) {
+      note.textContent=t("需求为零。调高流量，观察数据包如何沿所选路径前进。","Raise demand above zero to see packets follow the route.","需要量を増やすと、選んだ経路にパケットが流れます。");
     }
   }
 
   function render() {
-    const s = current();
-    result = evaluate(s);
-    const inGame = level>=0;
-    const solved = success();
-    lab.dataset.active = s.active;
-    result.routes.forEach((route,i)=>{
-      const card = $(`.lab-path[data-slot="${i}"]`);
-      card.setAttribute("aria-pressed",String(s.active===i));
-      card.querySelector(".lab-path-top span").textContent = gb(route.flow);
-      card.querySelector(".lab-via").innerHTML = route.nodes.map(id=>id===route.relay?`<strong>${id}</strong>`:id).join(" → ");
-      card.title = relayLabel+" "+route.relay+" · "+route.delay+" ms";
-    });
-    $(".lab-round").hidden = !inGame;
-    if (inGame) {
-      const stage = rounds[level];
-      $(".lab-round-top strong").textContent = (level+1)+"/"+rounds.length+" · "+stage.step;
-      $(".lab-round-top span").textContent = solved ? t("✓ 达标","✓ Solved","✓ クリア") :
-        t("目标","Target","目標")+" ≤ "+pct(stage.goal);
-      $(".lab-round").classList.toggle("lab-solved",solved);
-      $(".lab-round p").textContent = solved ?
-        peakLabel+" "+pct(result.maxUtilization)+" ≤ "+pct(stage.goal) : hint ? stage.hint : "";
-    }
-    action("balance").hidden = action("optimize").hidden = action("challenge").hidden = inGame;
-    action("balance").disabled = action("optimize").disabled = !s.demand;
-    action("exit").hidden = !inGame;
-    action("hint").hidden = !inGame||solved;
-    action("hint").setAttribute("aria-pressed",String(hint));
-    action("next").hidden = !solved;
-    action("next").textContent = level===rounds.length-1 ? t("完成挑战","Finish","完了") : t("下一关","Next","次へ");
-    action("undo").disabled = !history().length;
-    action("reset").title = inGame ? t("重试本关","Restart this stage","このステージをやり直す") : reset;
-    action("reset").setAttribute("aria-label",action("reset").title);
-    controls.demand.set(s.demand,gb(s.demand),inGame);
-    controls.split.set(s.split,s.split+"% / "+(100-s.split)+"%",false);
-    controls.split.output.innerHTML = `<b>${s.split}%</b> / <b>${100-s.split}%</b>`;
+    const s=state;
+    result=evaluate(s);
+    teachRoute();
     drawNetwork();
-    status();
+    explain();
+    inspectLink();
+    $(".lab-actions").hidden=$(".lab-split").hidden=s.mode!=="split";
+    action("balance").disabled=action("optimize").disabled=!s.demand;
+    action("undo").disabled=!stack.length;
+    controls.demand.set(s.demand,gb(s.demand),false);
+    const splitText=s.relays[0]+" "+s.split+"% / "+s.relays[1]+" "+(100-s.split)+"%";
+    controls.split.set(s.split,splitText,false);
     showHelp();
     save();
   }
-
   function remember() {
-    const stack = history();
     stack.push(copy(current()));
     if (stack.length>30) stack.shift();
   }
@@ -615,7 +739,7 @@ function mountTPR(host, lang, preview) {
 
   function optimize(keepPaths) {
     const s=current();
-    if (level>=0 || s.demand===0) return;
+    if (s.mode!=="split" || s.demand===0) return;
     const best=keepPaths ? {relays:s.relays,split:TPR.balance(s.relays,s.demand,s.split,s.caps)} : TPR.optimize(s.demand,s.caps);
     if (!keepPaths && (best.relays[1]===s.relays[0] || best.relays[0]===s.relays[1])) {
       best.relays.reverse();
@@ -638,16 +762,6 @@ function mountTPR(host, lang, preview) {
     change(s=>Object.assign(s,best),peakLabel+" "+pct(before)+" → "+pct(after)+(after>1?t("，仍过载"," · Still overloaded","・過負荷"):""));
   }
 
-  function stage(index) {
-    const task=rounds[index];
-    level=index;
-    exercise = task ? {...defaults(),relays:[...task.relays],demand:task.demand,split:task.split} : null;
-    hint=false;
-    taskHistory.length=0;
-    hoverLink=hoverRelay=message="";
-    render();
-  }
-
   function showInfo() {
     $(".lab-detail-paths").innerHTML = result.routes.map(r=>
       `<div><strong>${r.nodes.join(" → ")}</strong><span>${gb(r.flow)} · ${r.delay} ms</span></div>`
@@ -664,8 +778,7 @@ function mountTPR(host, lang, preview) {
     button.title=paused?play:pause;
     button.setAttribute("aria-label",button.title);
     button.innerHTML=icon(paused?"play":"pause");
-    if (paused) svg.pauseAnimations?.();
-    else svg.unpauseAnimations?.();
+    syncMotion();
     save();
   }
   action("motion").onclick=()=>{paused=!paused;motion();};
@@ -673,26 +786,18 @@ function mountTPR(host, lang, preview) {
   action("close").onclick=()=>dialog.close();
   action("unpin").onclick=()=>selectLink("");
   action("undo").onclick=()=>{
-    const previous=history().pop();
+    const previous=stack.pop();
     if (previous) change(s=>Object.assign(s,previous),"",false);
   };
-  action("reset").onclick=()=>{
-    if (level>=0) stage(level);
-    else change(s=>Object.assign(s,defaults()));
-  };
+  action("reset").onclick=()=>change(s=>Object.assign(s,defaults()));
   action("balance").onclick=()=>optimize(true);
   action("optimize").onclick=()=>optimize(false);
-  action("challenge").onclick=()=>stage(0);
-  action("hint").onclick=()=>{hint=!hint;render();};
-  action("next").onclick=()=>stage(level+1<rounds.length?level+1:-1);
-  action("exit").onclick=()=>stage(-1);
   lab.addEventListener("keydown",event=>{
     if(event.key==="Escape" && !dialog.open && current().pinned)selectLink("");
   });
   window.addEventListener("pageshow", event=>{
     if(event.persisted) {
       restore();
-      hint=false;
       message=hoverLink=hoverRelay="";
       render();
       motion();
@@ -768,7 +873,7 @@ function renderSite(config, page, lang, preview = false, inJaDir = false) {
   const arrow = '<span aria-hidden="true">→</span>';
   const out = '<span class="out" aria-hidden="true">↗</span>';
   const href = (key, language = lang) => {
-    const revision = key === "index" ? "v=lab3" : "";
+    const revision = key === "index" ? "v=tpr4" : "";
     if (language === "ja" && !preview) {
       const directory = inJaDir ? "./" : "./ja/";
       return directory + key + ".html" + (revision ? "?" + revision : "");

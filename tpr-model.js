@@ -17,11 +17,18 @@ const TPR = (() => {
 
   // All arcs point right, so increasing x is a topological order.
   const order = Object.keys(nodes).sort((a, b) => nodes[a][0] - nodes[b][0]);
+  function segment(start, ids, delay) {
+    return Object.freeze({
+      nodes: Object.freeze([start, ...ids.map(id => id[1])]),
+      edges: Object.freeze(ids),
+      delay
+    });
+  }
   function shortest(start, end) {
     const paths = new Map([[start, { edges: [], delay: 0 }]]);
     for (const from of order) {
       const path = paths.get(from);
-      if (from === end) return path;
+      if (from === end) return segment(start, path.edges, path.delay);
       if (!path) continue;
       for (const edge of edges) {
         if (edge.from !== from) continue;
@@ -33,14 +40,15 @@ const TPR = (() => {
     }
   }
 
+  // A node traversed en route to T is not necessarily a designated relay.
+  const baseline = Object.freeze({ ...shortest("S", "T"), relay: null, legs: Object.freeze([]) });
   const paths = new Map();
   for (const relay of relays) {
     const first = shortest("S", relay);
     const second = shortest(relay, "T");
-    const ids = [...first.edges, ...second.edges];
     paths.set(relay, Object.freeze({
-      relay, edges: Object.freeze(ids), nodes: Object.freeze(["S", ...ids.map(id => id[1])]),
-      delay: first.delay + second.delay
+      ...segment("S", [...first.edges, ...second.edges], first.delay + second.delay),
+      relay, legs: Object.freeze([first, second])
     }));
   }
   function route(relay) {
@@ -78,14 +86,18 @@ const TPR = (() => {
     }
   }
   function evaluate(selected, demand, split = 50, capacities = {}) {
-    checkDemand(demand);
     checkSelection(selected, split);
+    return loadPaths(selected.map(route), demand, selected.length === 1 ? 100 : split, capacities);
+  }
+  function direct(demand, capacities = {}) {
+    return loadPaths([baseline], demand, 100, capacities);
+  }
+  function loadPaths(selected, demand, split, capacities) {
+    checkDemand(demand);
     const limits = capacityMap(capacities);
-    if (selected.length === 1) split = 100;
     // Sum in hundredths to avoid rounding errors at the capacity threshold.
     const loads = Object.create(null);
-    const routes = selected.map((relay, i) => {
-      const path = route(relay);
+    const routes = selected.map((path, i) => {
       const percent = i === 0 ? split : 100 - split;
       const units = demand * percent;
       for (const id of path.edges) loads[id] = (loads[id] || 0) + units;
@@ -154,7 +166,7 @@ const TPR = (() => {
     }
     return { relays: best.pair, split: best.split };
   }
-  return { nodes, relays, edges, route, evaluate, balance, optimize };
+  return { nodes, relays, edges, route, direct, evaluate, balance, optimize };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = TPR;

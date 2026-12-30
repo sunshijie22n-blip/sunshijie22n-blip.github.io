@@ -73,7 +73,7 @@ if (typeof document === "undefined") {
   if (fromJa && lang !== "ja") {
     const home = document.querySelector(".home-link");
     if (home) {
-      home.href = "../ja/index.html?v=lab3";
+      home.href = "../ja/index.html?v=tpr4";
       home.lang = "ja";
       home.textContent = "← 日本語のホームに戻る";
     }
