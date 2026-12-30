@@ -4,6 +4,14 @@
 
 每个栏目都有独立网址。选择语言后可复制地址分享当前栏目。可以直接打开[中文版](https://sunshijie22n-blip.github.io/index.html?lang=zh)、[英文版](https://sunshijie22n-blip.github.io/index.html?lang=en) 或 [日本語版](https://sunshijie22n-blip.github.io/ja/)。
 
+## 首页的两阶段路由实验
+
+点击 A–G 选择一到两个中继节点，再次点击可取消其中一个。已经选择两个时，新节点会轮流替换现有中继。拖动滑块调整 S 到 T 的流量需求和分流比例。点连线可固定查看负载，再点一次取消。点问号查看两条路径的流量、时延和全部链路的利用率。
+
+每份流量依次走两段最短时延路径。共享链路的负载相加。利用率等于请求负载除以容量，超过 100% 时显示红色叹号。「自动均衡」按 1% 的分流步长比较所有中继组合，选择峰值利用率最低的方案。「挑战」包含三关，需求固定，需自行调整中继与分流比例达到目标。
+
+这是一个单一需求的教学示例，未模拟排队或丢包。网络和计算逻辑在 [tpr-model.js](./tpr-model.js)，控件、三语文案与关卡在 [tpr.js](./tpr.js)，样式在 [tpr.css](./tpr.css)。静态示意图保留为禁用 JavaScript 时的备用内容。完整的多需求模型和论文实验见 [two-phase-routing](https://github.com/sunshijie22n-blip/two-phase-routing)。
+
 ## [打开主页编辑器](https://sunshijie22n-blip.github.io/edit.html)
 
 1. 在编辑器里选栏目，分别填写中文、英文和日文。添加论文时可填写题目、投稿状态、研究说明和 DOI 链接，使用「上移」调整顺序。
