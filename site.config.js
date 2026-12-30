@@ -22,7 +22,7 @@ window.SITE_CONFIG = {
     cv: {
       zh: "./cv/zh.html",
       en: "./cv/en.html",
-      ja: ""
+      ja: "./cv/ja.html"
     } // 若未填写日文简历，日文页面标明并链接英文简历。
   },
   interests: [

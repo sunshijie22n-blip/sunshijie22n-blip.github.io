@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SUN Shijie · 履歴書</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./resume.css?v=4">
+  <link rel="alternate" hreflang="zh-CN" href="./zh.html">
+  <link rel="alternate" hreflang="en" href="./en.html">
+  <link rel="alternate" hreflang="ja" href="./ja.html">
+  <script defer src="./resume.js?v=4"></script>
+</head>
+<body data-document="main">
+  <nav aria-label="履歴書のナビゲーション">
+    <a class="home-link" href="../ja/index.html">← ホームに戻る</a>
+    <div class="papers"><a href="./ja.html" aria-current="page">履歴書</a><a href="./ja-research.html">研究概要</a></div>
+    <div class="languages"><a href="./zh.html?from=ja" lang="zh-CN" hreflang="zh-CN">中文</a><a href="./en.html?from=ja" lang="en" hreflang="en">English</a><span lang="ja" aria-current="true">日本語</span></div>
+  </nav>
+  <main>
+<header class="row"><h1>SUN Shijie</h1><p class="role">通信ネットワークの研究開発と経路最適化</p></header>
+<address><a href="mailto:sun.shijie.22n@st.kyoto-u.ac.jp">sun.shijie.22n@st.kyoto-u.ac.jp</a><a href="https://sunshijie22n-blip.github.io">sunshijie22n-blip.github.io</a><a href="https://github.com/sunshijie22n-blip">github.com/sunshijie22n-blip</a></address>
+<h2>学歴</h2>
+<div class="row entry"><h3>京都大学大学院 情報学研究科</h3><span>2025年10月入学　2027年9月修了見込み</span></div>
+<p>通信情報システムコース 修士課程</p>
+<p>大木研究室（指導教員　大木英司教授）</p>
+<div class="row entry"><h3>浙江財経大学</h3><span>2021年9月入学　2025年6月卒業</span></div>
+<p>ソフトウェア工学専攻　学士（工学）</p>
+<h2>専門知識・技術</h2>
+<p class="skill"><strong>開発環境・言語</strong> Python、C/C++、Linux、NetworkX、MySQL</p>
+<p class="skill"><strong>ネットワーク</strong> TCP/IP、最短経路探索、マルチパス制御、トラヒックエンジニアリング、負荷分散</p>
+<p class="skill"><strong>数理最適化</strong> 線形計画法、混合整数線形計画法（MILP）、ヒューリスティクス、DOcplex、CPLEX</p>
+<h2>筆頭著者論文と研究開発の概要</h2>
+<p class="code-link">国際会議論文2編の実験を一部再現するコード <a href="https://github.com/sunshijie22n-blip/two-phase-routing">github.com/sunshijie22n-blip/two-phase-routing</a></p>
+<article>
+<div class="row"><h3>少ない経路設定で負荷を分散する手法（P-TPR）</h3><span>IEEE GLOBECOM　2026年12月</span></div><p lang="en"><i>Partial Two-Phase Routing for Reducing Deployment Complexity</i></p>
+<ul>
+<li>個別に制御する送受信ノード対の数を限定し、対象の選択と経路ごとのトラヒック分配比率を混合整数線形計画法で同時に最適化しました。残りの通信は最短経路に流します。</li>
+<li>6種類のネットワーク（12～54ノード）で、従来の二段階ルーティングに比べて最大リンク利用率の相対的な増加を10%以内に抑え、個別設定が必要なノード対を85～97%削減しました。</li>
+</ul>
+</article>
+<article>
+<div class="row"><h3>複数経路間の遅延差を抑える手法（DD-TPR）</h3><span>IEEE HPSR　2026年6月</span></div><p lang="en"><i>DD-TPR: Differential Delay-Aware Two-Phase Routing Model</i></p>
+<ul>
+<li>パケットの到着順序の逆転を抑えるため、NetworkXで各候補経路の遅延を計算し、CPLEXで送受信ノード対ごとに遅延の許容区間とトラヒック分配比率を同時に最適化しました。</li>
+<li>6種類のネットワークで、同じノード対に使う全経路の遅延を等しくしても、従来の二段階ルーティングに比べて平均正規化輻輳率の上昇は最大0.1%でした。</li>
+</ul>
+</article>
+<article>
+<div class="row"><h3>大規模ネットワークにおける経路最適化</h3><span>IEEE TNSM に投稿済み（改訂中）</span></div><p lang="en"><i>Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting</i></p>
+<ul>
+<li>大規模なネットワークでDD-TPRの計算時間を短縮するため、ヒューリスティック手法を開発し、混合整数線形計画法を用いた場合と最大リンク利用率および計算時間を比較しました。</li>
+<li>Linux上でPythonを用い、トラヒック行列や遅延差の上限を変えて並列実験を行い、制約違反率を評価しました。実験の再現用に乱数シード、トポロジー、入力データを保存しました。</li>
+</ul>
+</article>
+  </main>
+</body>
+</html>

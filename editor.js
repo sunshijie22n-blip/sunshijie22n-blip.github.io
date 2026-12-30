@@ -195,7 +195,7 @@
     element("h3", "网站设置"),
     field(config, "defaultLanguage", "首次访问时的语言", { choices: languages }),
     localized(profile, "cv", "简历页面地址", { link: "cv" }),
-    element("p", "日文简历地址可留空，日文页会标明并链接英文简历。修改简历正文请编辑 cv 目录中的文件。"),
+    element("p", "在这里修改三种语言的简历入口。简历正文在 cv 目录下，日文简历和研究概要分别对应 ja/main.tex 和 ja/research.tex。"),
     draft
   );
   section("index", "个人资料", bio, settings);

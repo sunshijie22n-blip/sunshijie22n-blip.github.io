@@ -23,9 +23,16 @@ function renderResume(source, lang = "en") {
     const tag = match[1];
     const fields = Array.from(match[2].matchAll(/\{([^{}]*)\}/g), part => escape(plain(part[1])));
     const [a,b,c] = fields;
-    const count = {Name:2, Contact:3, Section:1, Entry:2, Text:1, Point:1, Skill:2, Paper:3, Code:2}[tag];
+    const count = {Name:2, Contact:3, Section:1, Entry:2, Text:1, Point:1, Skill:2, Paper:3, Code:2,
+      Topic:1, Status:2, Detail:2}[tag];
     if (fields.length !== count) throw new Error("Bad CV command: " + tag);
-    if (tag !== "Point") closePaper();
+    if (tag !== "Point" && tag !== "Detail") closePaper();
+    if (tag === "Topic") result.push('<p class="topic">' + a + '</p>');
+    if (tag === "Status") result.push('<div class="row"><span>' + a + '</span><a href="mailto:' + b + '">' + b + '</a></div>');
+    if (tag === "Detail") {
+      closeList();
+      result.push('<div class="finding"><strong>' + a + '</strong> ' + b + '</div>');
+    }
     if (tag === "Name") result.push('<header class="row"><h1>' + a + '</h1><p class="role">' + b + '</p></header>');
     if (tag === "Contact") {
       const links = fields.map((field,i) => field && '<a href="' + (i ? "https://" : "mailto:") + field + '">' + field + '</a>');
@@ -44,7 +51,7 @@ function renderResume(source, lang = "en") {
     if (tag === "Paper") {
       paper = true;
       result.push("<article>");
-      if (lang === "zh") {
+      if (lang === "zh" || lang === "ja") {
         result.push('<div class="row"><h3>' + a + '</h3><span>' + b + '</span></div><p lang="en"><i>' + c + '</i></p>');
       } else {
         result.push('<h3>' + c + '</h3><div class="row"><i>' + a + '</i><span>' + b + '</span></div>');
@@ -59,24 +66,26 @@ function renderResume(source, lang = "en") {
 if (typeof document === "undefined") {
   module.exports = renderResume;
 } else {
-  const lang = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
+  const lang = document.documentElement.lang.split("-")[0];
+  const file = document.body.dataset.document === "research" ? "research.tex" : "main.tex";
   // Switching CVs should not change the language of the Japanese homepage.
   const fromJa = new URLSearchParams(location.search).get("from") === "ja";
-  if (fromJa) {
-    const home = document.querySelector('nav a[href="../index.html"]');
+  if (fromJa && lang !== "ja") {
+    const home = document.querySelector(".home-link");
     if (home) {
       home.href = "../ja/index.html";
       home.lang = "ja";
       home.textContent = "← 日本語のホームに戻る";
     }
-    const alternate = document.querySelector("nav a[lang]:not([lang=ja])");
-    if (alternate) alternate.href += "?from=ja";
+    for (const alternate of document.querySelectorAll(".languages a:not([lang=ja])")) {
+      alternate.href += "?from=ja";
+    }
   } else {
     try { localStorage.setItem("academic-language",lang); } catch {}
   }
   // Local files and browsers without JavaScript use the pre-rendered copy.
   if (/^https?:$/.test(location.protocol)) {
-    fetch("./" + lang + "/main.tex", {cache:"no-cache"})
+    fetch("./" + lang + "/" + file, {cache:"no-cache"})
       .then(response => {
         if (!response.ok) throw new Error("Cannot read source");
         return response.text();

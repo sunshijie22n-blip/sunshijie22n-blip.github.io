@@ -2,10 +2,24 @@
 body { margin: 0 auto; padding: 0 32px 52px; max-width: 900px; background: white; color: #171717;
   font: 17px/1.48 "Times New Roman", Times, serif; }
 html:lang(zh) body { font: 16px/1.77 "Songti SC", "Noto Serif CJK SC", SimSun, serif; }
-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+html:lang(ja) body { font: 16px/1.84 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; line-break: strict; }
+html:lang(ja) :is(h2,h3,.finding strong,.skill strong) { font-family: "Hiragino Sans", "Yu Gothic", system-ui, sans-serif; font-weight: 600; }
+html:lang(ja) h1 { font-family: "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+html:lang(ja) .role { font-size: 1.08em; text-wrap: balance; }
+.topic { font-size: 1.4em; line-height: 1.55; font-weight: 600; margin: 10px 0; text-wrap: balance; }
+.finding { margin-top: .45em; }
+.finding strong { margin-right: .45em; }
+.finding + .finding { margin-top: .2em; }
+body[data-document="research"] .code-link { margin-top: .6em; }
+nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
   padding: 20px 0; border-bottom: 1px solid #ddd; margin-bottom: 33px; font: 14px/1.5 system-ui, sans-serif; }
 nav a { display: inline-block; padding: 5px 0; }
 nav span { color: #666; }
+nav > div { display: flex; align-items: center; gap: 1.1rem; }
+nav [aria-current] { font-weight: 650; color: #8b3932; }
+nav .papers a[aria-current] { box-shadow: inset 0 -2px #8b3932; }
+nav .languages { margin-left: auto; }
+nav .papers { margin-left: auto; }
 a { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 a:focus-visible { outline: 2px solid #333; outline-offset: 4px; }
@@ -36,8 +50,10 @@ li { margin-top: 4px; }
 article p,article .row > i,article .row > span { color: #404040; }
 article p { font: italic 1em/1.45 "Times New Roman", Times, serif; text-wrap: balance; }
 @media (max-width: 660px) {
-  body,html:lang(zh) body { padding: 0 20px 32px; font-size: 16px; }
-  nav { margin-bottom: 24px; padding: 11px 0; }
+  body,html:lang(zh) body,html:lang(ja) body { padding: 0 20px 32px; font-size: 16px; }
+  nav { margin-bottom: 24px; padding: 11px 0; gap: 6px; font-size: 13px; }
+  nav > div { gap: .72rem; }
+  nav .papers { order: 3; width: 100%; gap: 1.6rem; }
   h1 { font-size: 1.9em; }
   .row { flex-direction: column; gap: 1px; }
   .row > span { color: #555; font-size: .92em; }
@@ -55,8 +71,8 @@ article p { font: italic 1em/1.45 "Times New Roman", Times, serif; text-wrap: ba
 @page { size:A4; margin:16mm 18mm; }
 @media print {
   nav { display: none; }
-  body,html:lang(zh) body { max-width:none; margin:0; padding:0; font-size:10.5pt; line-height:1.27; }
-  html:lang(zh) body { line-height:1.42; }
+  body,html:lang(zh) body,html:lang(ja) body { max-width:none; margin:0; padding:0; font-size:10.5pt; line-height:1.27; }
+  html:lang(zh) body, html:lang(ja) body { line-height:1.42; }
   .row,address { flex-direction:row; }
   address { margin:4pt 0 7pt; gap:12pt; }
   address a + a { margin:0; padding:0; border:0; }

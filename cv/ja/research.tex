@@ -1,0 +1,54 @@
+% 研究概要。XeLaTeX / Tectonic でコンパイル。
+% \begin{document} より下の項目を編集すると、ウェブ版にも反映されます。
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=18mm,bottom=18mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage[unicode,hidelinks]{hyperref}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf]
+\IfFontExistsTF{Hiragino Mincho ProN}{
+  \setCJKmainfont{Hiragino Mincho ProN}[BoldFont=Hiragino Kaku Gothic ProN W6]
+}{
+  \setCJKmainfont{HaranoAjiMincho-Regular.otf}[BoldFont=HaranoAjiGothic-Medium.otf]
+}
+\hypersetup{pdftitle={研究概要 | 通信ネットワークの経路最適化},pdfauthor={Shijie Sun}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.22}
+\raggedright
+\newcommand{\cvSection}[1]{\par\addvspace{12pt}{\large\bfseries #1\par}\vspace{2pt}\hrule height 0.45pt\vspace{5pt}}
+\newcommand{\cvPaper}[3]{\par\addvspace{8pt}\textbf{#1}\hfill{\small #2}\par{\small\itshape #3\par}\vspace{2pt}}
+\newcommand{\cvDetail}[2]{\par\smallskip\textbf{#1}\enspace #2\par}
+\newcommand{\cvName}[2]{{\large\bfseries #1}\hfill{\large\bfseries #2}\par}
+\newcommand{\cvTopic}[1]{\vspace{5pt}{\LARGE\bfseries #1}\par\vspace{7pt}}
+\newcommand{\cvText}[1]{#1\par}
+\newcommand{\cvStatus}[2]{#1\hfill\href{mailto:#2}{#2}\par}
+\newcommand{\cvCode}[2]{\vspace{4pt}\textbf{#1}\enspace\href{https://#2}{#2}\par}
+\begin{document}
+
+\cvName{研究概要}{SUN Shijie}
+\cvTopic{通信ネットワークの混雑を抑える経路最適化}
+\cvText{京都大学大学院 情報学研究科 通信情報システムコース　大木研究室}
+\cvStatus{修士課程　2027年9月修了見込み}{sun.shijie.22n@st.kyoto-u.ac.jp}
+
+\cvSection{研究のねらい}
+\cvText{通信を複数の経路に分けると、特定の回線への負荷の集中を緩和できます。一方で、経路ごとの遅延の差が大きいとパケットの到着順序が入れ替わり、制御対象を増やすほど設定の手間も増えます。そこで、経路間の遅延差や設定数に制約がある場合に、最も混雑するリンクの利用率をどこまで下げられるかを調べました。}
+
+\cvSection{主な研究成果（いずれも筆頭著者）}
+\cvPaper{少ない経路設定で負荷を分散する手法（P-TPR）}{IEEE GLOBECOM 2026}{Partial Two-Phase Routing for Reducing Deployment Complexity}
+\cvDetail{手法}{個別に経路を制御できる送受信ノード対の数を固定し、どのノード対を選び、各経路にどれだけのトラヒックを流すかを混合整数線形計画法で同時に決定しました。残りの通信には最短経路を使います。}
+\cvDetail{結果}{6種類のネットワークで評価したところ、全ノード対を制御する従来の二段階ルーティングと比べ、最大リンク利用率の相対的な増加を10\%以内に抑えながら、個別設定が必要なノード対を85～97\%削減できました。}
+
+\cvPaper{経路間の遅延差を制限する手法（DD-TPR）}{IEEE HPSR 2026}{DD-TPR: Differential Delay-Aware Two-Phase Routing Model}
+\cvDetail{手法}{中継ノードごとに経路の遅延を計算し、送受信ノード対ごとに許容範囲に収まる経路の組み合わせと分配比率を同時に最適化しました。}
+\cvDetail{結果}{6種類のネットワークで、同じノード対に使う経路の遅延をすべて等しくした場合でも、従来の二段階ルーティングに比べて平均正規化輻輳率の上昇は最大0.1\%でした。}
+
+\cvSection{実装と検証}
+\cvText{PythonとNetworkXで経路を計算し、DOcplexで定式化したモデルをCPLEXで解きました。公開用の実装ではHiGHSを用い、7ノードと8ノードの例でDD-TPRの目的関数値が元の実装と一致することを確認しました。公開した検証用データでは、乱数シードを固定して経路選択の条件を比較できます。}
+\cvCode{実験コード}{github.com/sunshijie22n-blip/two-phase-routing}
+
+\cvSection{今後取り組みたい課題}
+\cvText{通信需要が時間とともに変わる環境で、どの経路をいつ変更すべきかを検討したいと考えています。すべての経路を再計算する場合と一部だけを更新する場合を比較し、最大リンク利用率、設定の変更回数、計算時間の関係を明らかにしたいです。}
+
+\end{document}

@@ -30,7 +30,7 @@ for (const inJaDir of [false, true]) {
   <link rel="alternate" hreflang="en" href="${root}${key}.html?lang=en">
   <link rel="alternate" hreflang="ja" href="${root}ja/${key === "index" ? "" : key+".html"}">
   <link rel="stylesheet" href="${root}styles.css?v=3">
-  <script defer src="${root}site.config.js?v=3"></script>
+  <script defer src="${root}site.config.js?v=4"></script>
   <script defer src="${root}app.js?v=3"></script>${key === "index" ? `
   <link rel="stylesheet" href="${root}tpr.css?v=1">
   <script defer src="${root}tpr-model.js?v=1"></script>
