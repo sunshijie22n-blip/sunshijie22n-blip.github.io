@@ -1,0 +1,63 @@
+% Compile with XeLaTeX or Tectonic. 编辑正文请从 \begin{document} 后开始。
+% 每条记录一行。复制同类命令可添加条目，百分号写作 \%，与号写作 \&。
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=18mm,top=18mm,bottom=17mm]{geometry}
+\usepackage{fontspec}
+\linespread{1.10}
+\usepackage[unicode,hidelinks]{hyperref}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\urlstyle{same}
+
+% The body uses these short commands for both print and the website.
+\newcommand{\cvName}[2]{{\LARGE\bfseries #1}\hfill{\large #2}\par}
+\newcommand{\cvContact}[3]{\vspace{3pt}{\small\href{mailto:#1}{#1}\enspace\textbar\enspace\href{https://#2/}{#2}\enspace\textbar\enspace\href{https://#3}{#3}}\par}
+\newcommand{\cvSection}[1]{\par\vspace{13pt}{\large\bfseries #1}\par\vspace{2pt}\hrule height 0.5pt\vspace{5pt}}
+\newcommand{\cvEntry}[2]{\par\addvspace{7pt}\textbf{#1}\hfill #2\par\vspace{1pt}}
+\newcommand{\cvText}[1]{#1\par}
+\newcommand{\cvSkill}[2]{\par\smallskip\textbf{#1}\hspace{0.9em}#2\par}
+\newcommand{\cvPoint}[1]{\par\vspace{3pt}\begingroup\hangindent=1.2em\hangafter=1\makebox[1.2em][l]{\hspace{0.2em}\textbullet}#1\par\endgroup}
+\newcommand{\cvPaper}[3]{\par\addvspace{7pt}\textbf{#1}\hfill #2\par\vspace{1pt}{\small #3\par}}
+
+\hypersetup{pdftitle={Sun Shijie | Network Engineering and Optimization},pdfauthor={Sun Shijie}}
+\begin{document}
+
+% Contact information
+\cvName{Sun Shijie}{Network R\&D and Routing Optimization}
+\cvContact{sun.shijie.22n@st.kyoto-u.ac.jp}{sunshijie22n-blip.github.io}{github.com/sunshijie22n-blip}
+
+\cvSection{Education}
+\cvEntry{Kyoto University}{Oct 2025 - Sep 2027 (expected)}
+\cvText{M.E. student in Communications and Computer Engineering, Graduate School of Informatics}
+\cvText{Oki Laboratory, advised by Prof. Eiji Oki}
+\cvEntry{Zhejiang University of Finance and Economics}{Sep 2021 - Jun 2025}
+\cvText{B.E. in Software Engineering}
+
+\cvSection{Technical skills}
+\cvSkill{Programming and tools}{Python, C/C++, Linux, NetworkX, MySQL}
+\cvSkill{Networking}{TCP/IP, shortest paths, multipath routing, traffic engineering, load balancing}
+\cvSkill{Optimization}{Linear and mixed-integer programming, heuristic algorithms, DOcplex, IBM CPLEX}
+
+\cvSection{Research and algorithm development}
+\cvEntry{Delay constraints in multipath routing (DD-TPR)}{Kyoto University}
+\cvPoint{Computed shortest paths and path delays in Python with NetworkX to identify intermediate nodes that meet differential delay constraints.}
+\cvPoint{Built a mixed-integer linear program in DOcplex and solved it with CPLEX to minimize peak link utilization by optimizing traffic splits for each source-destination pair.}
+\cvPoint{Compared DD-TPR with shortest-path, two-phase, and explicit routing on six networks. Requiring equal path delays increased the mean normalized congestion ratio by at most 0.1\% relative to standard two-phase routing.}
+
+\cvEntry{Partial deployment of two-phase routing (P-TPR)}{Kyoto University}
+\cvPoint{Set a limit on how many source-destination pairs could use traffic steering. Optimized pair selection and traffic splits together, leaving other traffic on default shortest paths.}
+\cvPoint{Across six networks with 12 to 54 nodes, P-TPR required 85\% to 97\% fewer configured pairs than full two-phase routing, with at most a 10\% increase in peak link utilization.}
+
+\cvEntry{Heuristic optimization and benchmarking}{Python / Linux}
+\cvPoint{Implemented a heuristic for larger networks and compared solution quality and runtime against a mixed-integer programming solver.}
+\cvPoint{Ran parallel experiments across traffic matrices and delay limits. Fixed random seeds, saved network inputs, and aggregated congestion ratios, constraint violations, and solver runtimes across trials.}
+
+\cvSection{First-author papers and manuscript}
+\cvPaper{IEEE GLOBECOM}{Dec 2026}{Partial Two-Phase Routing for Reducing Deployment Complexity}
+\cvPaper{IEEE HPSR}{Jun 2026}{DD-TPR: Differential Delay-Aware Two-Phase Routing Model}
+\cvPaper{IEEE TNSM}{Journal manuscript under revision}{Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting}
+
+\end{document}

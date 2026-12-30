@@ -1,0 +1,65 @@
+% Compile with XeLaTeX or Tectonic. 编辑正文请从 \begin{document} 后开始。
+% 每条记录一行。复制同类命令可添加条目，百分号写作 \%，与号写作 \&。
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=18mm,top=18mm,bottom=17mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
+\linespread{1.17}
+\usepackage[unicode,hidelinks]{hyperref}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\urlstyle{same}
+
+% The body uses these short commands for both print and the website.
+\newcommand{\cvName}[2]{{\LARGE\bfseries #1}\hfill{\large #2}\par}
+\newcommand{\cvContact}[3]{\vspace{3pt}{\small\href{mailto:#1}{#1}\enspace\textbar\enspace\href{https://#2/}{#2}\enspace\textbar\enspace\href{https://#3}{#3}}\par}
+\newcommand{\cvSection}[1]{\par\vspace{13pt}{\large\bfseries #1}\par\vspace{2pt}\hrule height 0.5pt\vspace{5pt}}
+\newcommand{\cvEntry}[2]{\par\addvspace{7pt}\textbf{#1}\hfill #2\par\vspace{1pt}}
+\newcommand{\cvText}[1]{#1\par}
+\newcommand{\cvSkill}[2]{\par\smallskip\textbf{#1}\hspace{0.9em}#2\par}
+\newcommand{\cvPoint}[1]{\par\vspace{3pt}\begingroup\hangindent=1.2em\hangafter=1\makebox[1.2em][l]{\hspace{0.2em}\textbullet}#1\par\endgroup}
+\newcommand{\cvPaper}[3]{\par\addvspace{7pt}\textbf{#1}\hfill #2\par\vspace{1pt}{\small #3\par}}
+
+\hypersetup{pdftitle={孙时捷 | 网络研发与网络优化算法},pdfauthor={孙时捷}}
+\begin{document}
+
+% 基本信息
+\cvName{孙时捷}{网络研发与网络优化算法}
+\cvContact{sun.shijie.22n@st.kyoto-u.ac.jp}{sunshijie22n-blip.github.io}{github.com/sunshijie22n-blip}
+
+\cvSection{教育背景}
+\cvEntry{京都大学}{2025.10 至 2027.09（预计）}
+\cvText{信息学研究科 · 通信情报系统 · 硕士在读}
+\cvText{大木研究室，导师为大木英司教授}
+\cvEntry{浙江财经大学}{2021.09 至 2025.06}
+\cvText{软件工程 · 工学学士}
+
+\cvSection{专业技能}
+\cvSkill{编程与开发}{Python、C/C++、Linux、NetworkX、MySQL}
+\cvSkill{网络与协议}{TCP/IP、最短路径算法、多路径路由、流量工程、负载均衡}
+\cvSkill{建模与求解}{线性规划、混合整数线性规划（MILP）、启发式算法、DOcplex、IBM CPLEX}
+
+\cvSection{网络优化研究与开发}
+\cvEntry{多路径路由中的时延差控制（DD-TPR）}{京都大学}
+\cvPoint{用 Python 和 NetworkX 计算最短路径和路径时延，筛选满足时延差约束的中间节点。}
+\cvPoint{用 DOcplex 建立混合整数线性规划模型，通过 CPLEX 优化分流比例，降低最大链路利用率。}
+\cvPoint{在 6 个网络上与最短路径路由、常规两阶段路由和显式路由对比。当路径间时延差限定为零时，平均归一化拥塞比相较于常规两阶段路由的增幅不超过 0.1\%。}
+
+\cvEntry{降低两阶段路由的部署复杂度（P-TPR）}{京都大学}
+\cvPoint{限制需要单独配置的源宿节点对数量，联合优化分流对象及比例，其余流量沿最短路径转发。}
+\cvPoint{在 6 个规模为 12 至 54 个节点的测试网络中，相较于全面部署两阶段路由，需单独配置的节点对减少了 85\% 至 97\%，最大链路利用率的相对增幅不超过 10\%。}
+
+\cvEntry{启发式求解与批量评估}{Python / Linux}
+\cvPoint{实现面向大规模网络的启发式求解算法，以 MILP 求解结果为基准，比较解的质量与计算时间。}
+\cvPoint{用多进程批量运行不同流量矩阵和时延阈值下的实验。固定随机种子，保存拓扑与流量输入，按次记录并汇总拥塞比、约束违反率和求解时间。}
+
+\cvSection{第一作者论文与稿件}
+\cvPaper{IEEE GLOBECOM}{2026 年 12 月}{Partial Two-Phase Routing for Reducing Deployment Complexity}
+\cvPaper{IEEE HPSR}{2026 年 6 月}{DD-TPR: Differential Delay-Aware Two-Phase Routing Model}
+\cvPaper{IEEE TNSM}{期刊稿件，返修中}{Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting}
+
+\end{document}

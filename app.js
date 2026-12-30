@@ -4,24 +4,24 @@
   if (!config) return;
   const strings = {
     zh: {
-      skip: "跳转至正文", profileLabel: "个人资料", navigationLabel: "主导航", filterLabel: "筛选作品",
-      aboutNav: "关于我", researchNav: "研究兴趣", workNav: "论文与项目", educationNav: "教育经历", contactNav: "联系我",
-      sidebarNote: "研究、学习与记录。", welcome: "欢迎来到我的个人主页", exploreWork: "查看论文与项目", downloadCV: "下载简历", cvTitle: "学术简历", getInTouch: "联系我",
-      researchTitle: "研究兴趣", researchSubtitle: "RESEARCH INTERESTS", workTitle: "论文与项目", workSubtitle: "SELECTED WORK",
+      skip: "跳转至正文", profileLabel: "个人资料", navigationLabel: "主导航", filterLabel: "筛选论文",
+      aboutNav: "关于我", researchNav: "研究兴趣", workNav: "论文", educationNav: "教育经历", contactNav: "联系我",
+      sidebarNote: "研究、学习与记录。", welcome: "欢迎来到我的个人主页", exploreWork: "查看论文", viewCV: "查看简历", cvTitle: "求职简历", getInTouch: "联系我",
+      researchTitle: "研究兴趣", researchSubtitle: "RESEARCH INTERESTS", workTitle: "论文与稿件", workSubtitle: "PAPERS AND MANUSCRIPTS",
       educationTitle: "教育经历", educationSubtitle: "EDUCATION", contactTitle: "联系我", contactSubtitle: "GET IN TOUCH",
-      allFilter: "全部", publicationsFilter: "论文", projectsFilter: "项目", contactNote: "欢迎交流研究与项目。", backToTop: "回到顶部",
-      workEmpty: "论文与项目信息正在整理。", workEmptyNote: "核对后将在这里更新。", filterEmpty: "这个分类下暂时没有条目。",
+      allFilter: "全部", publicationsFilter: "论文", contactNote: "欢迎交流研究与论文。", backToTop: "回到顶部",
+      workEmpty: "论文与稿件信息正在整理。", workEmptyNote: "核对后将在这里更新。", filterEmpty: "这个分类下暂时没有条目。",
       educationEmpty: "教育经历待补充。", educationEmptyNote: "学校、学位与在读时间核实后更新。",
       interestsEmpty: "研究兴趣待补充。", draftNote: "预览草稿：学校、经历及论文信息待核对。"
     },
     en: {
-      skip: "Skip to content", profileLabel: "Profile", navigationLabel: "Main navigation", filterLabel: "Filter work",
-      aboutNav: "About", researchNav: "Research", workNav: "Selected work", educationNav: "Education", contactNav: "Contact",
-      sidebarNote: "Research, learning, and notes.", welcome: "WELCOME TO MY PERSONAL WEBSITE", exploreWork: "Explore my work", downloadCV: "Download CV", cvTitle: "Academic CV", getInTouch: "Get in touch",
-      researchTitle: "Research interests", researchSubtitle: "", workTitle: "Selected work", workSubtitle: "",
+      skip: "Skip to content", profileLabel: "Profile", navigationLabel: "Main navigation", filterLabel: "Filter publications",
+      aboutNav: "About", researchNav: "Research", workNav: "Publications", educationNav: "Education", contactNav: "Contact",
+      sidebarNote: "Research, learning, and notes.", welcome: "WELCOME TO MY PERSONAL WEBSITE", exploreWork: "View publications", viewCV: "View résumé", cvTitle: "Résumé", getInTouch: "Get in touch",
+      researchTitle: "Research interests", researchSubtitle: "", workTitle: "Papers and manuscripts", workSubtitle: "",
       educationTitle: "Education", educationSubtitle: "", contactTitle: "Contact", contactSubtitle: "",
-      allFilter: "All", publicationsFilter: "Publications", projectsFilter: "Projects", contactNote: "Always happy to discuss research and projects.", backToTop: "Back to top",
-      workEmpty: "Publication and project details are being prepared.", workEmptyNote: "Details will be added after verification.", filterEmpty: "No entries in this category yet.",
+      allFilter: "All", publicationsFilter: "Publications", contactNote: "Always happy to discuss research and publications.", backToTop: "Back to top",
+      workEmpty: "Paper and manuscript details are being prepared.", workEmptyNote: "Details will be added after verification.", filterEmpty: "No entries in this category yet.",
       educationEmpty: "Education details to be added.", educationEmptyNote: "Institution, degree, and dates will be updated after verification.",
       interestsEmpty: "Research interests to be added.", draftNote: "Draft preview: institution, education, and publication details await verification."
     }
@@ -47,14 +47,12 @@
     } catch { /* Ignore invalid links. */ }
     return null;
   };
-  const setCVDownload = (anchor, value, cvLanguage) => {
+  const setCVPage = (anchor, value, cvLanguage) => {
     const href = safeURL(value, true);
     anchor.hidden = !href;
     if (!href) { anchor.removeAttribute("href"); return false; }
     anchor.href = href;
-    anchor.download = `Sun-Shijie-CV-${cvLanguage.toUpperCase()}.pdf`;
-    anchor.type = "application/pdf";
-    anchor.setAttribute("aria-label", cvLanguage === "zh" ? "下载中文简历（PDF）" : "Download English CV (PDF)");
+    anchor.setAttribute("aria-label", cvLanguage === "zh" ? "查看中文简历" : "View English résumé");
     return true;
   };
   const link = (label, value) => {
@@ -114,10 +112,10 @@
     document.querySelector(".identity").setAttribute("aria-label", `${localized(profile.name)} · ${text.aboutNav}`);
     setText("hero-secondary", profile.secondaryName); setText("hero-field", profile.field); setText("hero-intro", profile.intro);
     const cvPaths = typeof profile.cv === "string" ? { zh: profile.cv, en: profile.cv } : profile.cv || {};
-    setCVDownload(document.getElementById("cv-link"), cvPaths[language], language);
-    const hasEnglishCV = setCVDownload(document.getElementById("cv-en-link"), cvPaths.en, "en");
-    const hasChineseCV = setCVDownload(document.getElementById("cv-zh-link"), cvPaths.zh, "zh");
-    document.getElementById("cv-downloads").hidden = !hasEnglishCV && !hasChineseCV;
+    setCVPage(document.getElementById("cv-link"), cvPaths[language], language);
+    const hasEnglishCV = setCVPage(document.getElementById("cv-en-link"), cvPaths.en, "en");
+    const hasChineseCV = setCVPage(document.getElementById("cv-zh-link"), cvPaths.zh, "zh");
+    document.getElementById("cv-pages").hidden = !hasEnglishCV && !hasChineseCV;
     const research = document.getElementById("research-list"); research.replaceChildren();
     (config.interests || []).forEach(item => {
       const row = el("div", "interest-item");

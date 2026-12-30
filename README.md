@@ -8,7 +8,17 @@ Research interests, publications, education, and contact information in English 
 
 在 [site.config.js](./site.config.js) 中编辑中英文简介、研究方向、论文、教育经历和联系方式。将修改提交到 `main` 后，GitHub Pages 会从仓库根目录自动发布。
 
-中英文简历分别位于 `assets/Sun-Shijie-CV-EN.pdf` 和 `assets/Sun-Shijie-CV-ZH.pdf`，路径配置在 `profile.cv.en` 与 `profile.cv.zh`。首页的简历按钮随界面语言下载对应 PDF；联系区域同时提供 English CV 和中文简历入口。更新简历时替换同名 PDF 即可，某种语言的路径留空时会隐藏对应入口。
+## 更新求职简历
+
+[中文简历](https://sunshijie22n-blip.github.io/cv/zh.html) · [English résumé](https://sunshijie22n-blip.github.io/cv/en.html)
+
+1. 打开 [中文 LaTeX](cv/zh/main.tex) 或 [英文 LaTeX](cv/en/main.tex)，找到单独一行的 `\begin{document}`。
+2. 修改下面花括号里的文字。每行是一条记录，可复制整行添加一条。保留命令名和花括号，百分号写作 `\%`，与号写作 `\&`。两种语言分别维护。
+3. 将修改提交至 `main`。线上简历页会在浏览器中读取对应的 LaTeX 正文，无需下载或安装软件。可在 GitHub 的文件页面点铅笔直接编辑。
+
+每个 `main.tex` 都可单独用 XeLaTeX 或 Tectonic 编译。网页支持模板定义的 `cvName`、`cvContact`、`cvSection`、`cvEntry`、`cvText`、`cvSkill`、`cvPoint` 和 `cvPaper` 命令，正文参数用纯文本即可。
+
+如需更新离线副本或无 JavaScript 时显示的内容，在仓库根目录运行 `node cv/build.cjs` 后提交两个 HTML 文件。旧的 PDF 直链保留在 `assets/`，要更新这些 PDF，需将编译结果另存为对应的同名文件。
 
 ## 本地预览
 

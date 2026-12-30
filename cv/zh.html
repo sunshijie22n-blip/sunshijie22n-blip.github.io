@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>孙时捷 · 求职简历</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./resume.css?v=1">
+  <link rel="alternate" hreflang="zh-CN" href="./zh.html">
+  <link rel="alternate" hreflang="en" href="./en.html">
+  <script defer src="./resume.js?v=1"></script>
+</head>
+<body>
+  <nav aria-label="简历导航">
+    <a href="../index.html">← 返回主页</a>
+    <a href="./en.html" lang="en">English</a>
+  </nav>
+  <main>
+<header class="row"><h1>孙时捷</h1><p class="role">网络研发与网络优化算法</p></header>
+<address><a href="mailto:sun.shijie.22n@st.kyoto-u.ac.jp">sun.shijie.22n@st.kyoto-u.ac.jp</a><a href="https://sunshijie22n-blip.github.io">sunshijie22n-blip.github.io</a><a href="https://github.com/sunshijie22n-blip">github.com/sunshijie22n-blip</a></address>
+<h2>教育背景</h2>
+<div class="row entry"><h3>京都大学</h3><span>2025.10 至 2027.09（预计）</span></div>
+<p>信息学研究科 · 通信情报系统 · 硕士在读</p>
+<p>大木研究室，导师为大木英司教授</p>
+<div class="row entry"><h3>浙江财经大学</h3><span>2021.09 至 2025.06</span></div>
+<p>软件工程 · 工学学士</p>
+<h2>专业技能</h2>
+<p class="skill"><strong>编程与开发</strong> Python、C/C++、Linux、NetworkX、MySQL</p>
+<p class="skill"><strong>网络与协议</strong> TCP/IP、最短路径算法、多路径路由、流量工程、负载均衡</p>
+<p class="skill"><strong>建模与求解</strong> 线性规划、混合整数线性规划（MILP）、启发式算法、DOcplex、IBM CPLEX</p>
+<h2>网络优化研究与开发</h2>
+<div class="row entry"><h3>多路径路由中的时延差控制（DD-TPR）</h3><span>京都大学</span></div>
+<ul>
+<li>用 Python 和 NetworkX 计算最短路径和路径时延，筛选满足时延差约束的中间节点。</li>
+<li>用 DOcplex 建立混合整数线性规划模型，通过 CPLEX 优化分流比例，降低最大链路利用率。</li>
+<li>在 6 个网络上与最短路径路由、常规两阶段路由和显式路由对比。当路径间时延差限定为零时，平均归一化拥塞比相较于常规两阶段路由的增幅不超过 0.1%。</li>
+</ul>
+<div class="row entry"><h3>降低两阶段路由的部署复杂度（P-TPR）</h3><span>京都大学</span></div>
+<ul>
+<li>限制需要单独配置的源宿节点对数量，联合优化分流对象及比例，其余流量沿最短路径转发。</li>
+<li>在 6 个规模为 12 至 54 个节点的测试网络中，相较于全面部署两阶段路由，需单独配置的节点对减少了 85% 至 97%，最大链路利用率的相对增幅不超过 10%。</li>
+</ul>
+<div class="row entry"><h3>启发式求解与批量评估</h3><span>Python / Linux</span></div>
+<ul>
+<li>实现面向大规模网络的启发式求解算法，以 MILP 求解结果为基准，比较解的质量与计算时间。</li>
+<li>用多进程批量运行不同流量矩阵和时延阈值下的实验。固定随机种子，保存拓扑与流量输入，按次记录并汇总拥塞比、约束违反率和求解时间。</li>
+</ul>
+<h2>第一作者论文与稿件</h2>
+<article><div class="row"><h3>IEEE GLOBECOM</h3><span>2026 年 12 月</span></div><p lang="en">Partial Two-Phase Routing for Reducing Deployment Complexity</p></article>
+<article><div class="row"><h3>IEEE HPSR</h3><span>2026 年 6 月</span></div><p lang="en">DD-TPR: Differential Delay-Aware Two-Phase Routing Model</p></article>
+<article><div class="row"><h3>IEEE TNSM</h3><span>期刊稿件，返修中</span></div><p lang="en">Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting</p></article>
+  </main>
+</body>
+</html>

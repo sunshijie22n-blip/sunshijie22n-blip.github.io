@@ -15,9 +15,9 @@ window.SITE_CONFIG = {
     email: "sun.shijie.22n@st.kyoto-u.ac.jp",
     github: "https://github.com/sunshijie22n-blip",
     cv: {
-      zh: "./assets/Sun-Shijie-CV-ZH.pdf",
-      en: "./assets/Sun-Shijie-CV-EN.pdf"
-    } // PDF 放入 assets/；某种语言留空时，隐藏对应下载入口。
+      zh: "./cv/zh.html",
+      en: "./cv/en.html"
+    } // 站内简历页面；某种语言留空时，隐藏对应入口。
   },
   interests: [
     {
@@ -37,15 +37,15 @@ window.SITE_CONFIG = {
   // degree: {zh:"学位与专业",en:"Degree and field"}, note: {zh:"",en:""} }
   education: [
     {
-      period: { zh: "在读", en: "Present" },
+      period: "2025.10 - 2027.09",
       institution: { zh: "京都大学", en: "Kyoto University" },
       degree: { zh: "修士课程 · 信息学研究科", en: "M.E. student · Graduate School of Informatics" },
-      note: { zh: "通信情报系统", en: "Communications and Computer Engineering" }
+      note: { zh: "通信情报系统 · 预计 2027 年 9 月毕业", en: "Communications and Computer Engineering · Expected graduation in September 2027" }
     },
     {
-      period: "2025",
+      period: "2021.09 - 2025.06",
       institution: { zh: "浙江财经大学", en: "Zhejiang University of Finance and Economics" },
-      degree: { zh: "工学学士", en: "Bachelor of Engineering" },
+      degree: { zh: "软件工程 · 工学学士", en: "B.E. in Software Engineering" },
       note: { zh: "", en: "" }
     }
   ],
