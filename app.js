@@ -62,7 +62,7 @@ function renderSite(config, page, lang, preview = false, inJaDir = false) {
   const arrow = '<span aria-hidden="true">→</span>';
   const out = '<span class="out" aria-hidden="true">↗</span>';
   const href = (key, language = lang) => {
-    const revision = key === "index" ? "v=tpr4" : "";
+    const revision = key === "index" ? "v=tpr5" : "";
     if (language === "ja" && !preview) {
       const directory = inJaDir ? "./" : "./ja/";
       return directory + key + ".html" + (revision ? "?" + revision : "");

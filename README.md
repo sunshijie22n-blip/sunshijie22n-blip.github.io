@@ -6,7 +6,7 @@
 
 ## 首页的两阶段路由实验
 
-[中文](https://sunshijie22n-blip.github.io/index.html?lang=zh&v=tpr4#tpr) · [English](https://sunshijie22n-blip.github.io/index.html?lang=en&v=tpr4#tpr) · [日本語](https://sunshijie22n-blip.github.io/ja/index.html?v=tpr4#tpr)
+[中文](https://sunshijie22n-blip.github.io/index.html?lang=zh&v=tpr5#tpr) · [English](https://sunshijie22n-blip.github.io/index.html?lang=en&v=tpr5#tpr) · [日本語](https://sunshijie22n-blip.github.io/ja/index.html?v=tpr5#tpr)
 
 TPR 为每份流量指定中继点。蓝色表示从源节点 S 到中继的第一段，绿色表示从中继到目的节点 T 的第二段。每一段都按最小时延选路，途中可以经过多个节点。
 

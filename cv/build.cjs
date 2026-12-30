@@ -31,11 +31,11 @@ for (const page of ["zh", "en", "ja", "ja-research"]) {
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./resume.css?v=4">
 ${summary ? '  <link rel="related" href="./ja.html" lang="ja" title="履歴書">' : alternatives}
-  <script defer src="./resume.js?v=tpr4"></script>
+  <script defer src="./resume.js?v=tpr5"></script>
 </head>
 <body data-document="${summary ? "research" : "main"}">
   <nav aria-label="${info.nav}">
-    <a class="home-link" href="${lang === "ja" ? "../ja/index.html?v=tpr4" : "../index.html?v=tpr4"}">← ${info.back}</a>${tabs}
+    <a class="home-link" href="${lang === "ja" ? "../ja/index.html?v=tpr5" : "../index.html?v=tpr5"}">← ${info.back}</a>${tabs}
     <div class="languages">${languageNav}</div>
   </nav>
   <main>

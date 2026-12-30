@@ -407,7 +407,7 @@ function mountTPR(host, lang, preview) {
     } else if(message)help.textContent=message;
     else if(s.mode==="direct")help.textContent=t("点 A–G 指定中继，看看路径怎么变。","Pick A–G as a relay to change the route.","A〜G を押して中継点を指定できます。");
     else if(s.mode==="split")help.textContent=t("点 A–G 替换中继 "+s.relays[s.active]+"，拖动滑块分流。","Tap A–G to replace "+s.relays[s.active]+". Drag to split the traffic.","A〜G で中継点 "+s.relays[s.active]+" を変更し、比率を調整できます。");
-    else help.textContent=t("点 ① ② 分段看，点 A–G 换中继，点连线看负载。","Tap ① or ② to trace a phase. Pick A–G to change relay.","① ② で区間を表示。A〜G で中継点を変更。");
+    else help.textContent=t("点 ① 或 ② 看每一段，点 A–G 换中继，点连线看负载。","Tap ① or ② for a phase, A–G for a relay, or a link to see its load.","① ② で区間を表示。A〜G で中継点を変更。リンクで負荷を確認。");
   }
   for (const [id,[x,y]] of Object.entries(TPR.nodes)) {
     const terminal = id === "S" || id === "T";
@@ -443,6 +443,14 @@ function mountTPR(host, lang, preview) {
     parent.append(element);
     return element;
   }
+  // Keep the line clear so the packet can be followed through the relay.
+  // These label centers use the network's coordinate system.
+  const labelPositions={
+    SA:[52,65], SB:[52,203], SD:[92,114],
+    AC:[185,17], AD:[168,115], BD:[168,153], BE:[185,251],
+    CF:[315,17], DF:[332,115], DG:[332,153], DT:[408,114], EG:[315,251],
+    FT:[448,65], GT:[448,203]
+  };
   for (const edge of TPR.edges) {
     const {id,from,to} = edge;
     const [x,y] = TPR.nodes[from], [X,Y] = TPR.nodes[to];
@@ -468,7 +476,9 @@ function mountTPR(host, lang, preview) {
     wire.addEventListener("keydown",event=>{
       if (event.key==="Enter"||event.key===" ") {event.preventDefault(); selectLink(id);}
     });
-    wires.set(id,{wire,tag,label,badge,custom,limit,hit});
+    const pos=labelPositions[id];
+    const offset=pos?"translate("+pos.join(" ")+")":center;
+    wires.set(id,{wire,tag,label,badge,custom,limit,hit,offset,center});
   }
 
 
@@ -511,6 +521,7 @@ function mountTPR(host, lang, preview) {
     const nextKey=state.mode+state.phase+result.routes.map(r=>r.relay+":"+Math.ceil(r.flow/2)).join(",");
     if(nextKey===flowKey)return;
     const group=$(".lab-packets");
+    if(!paused)elapsed=0;
     flowKey=nextKey;
     dots.length=0;
     group.replaceChildren();
@@ -523,7 +534,7 @@ function mountTPR(host, lang, preview) {
       const fixed=!r.relay?"direct":focus?String(state.phase):"";
       const duration=path.delay*480;
       for(let k=0;k<count;k++) {
-        const el=vector(group,"circle",{r:5.4});
+        const el=vector(group,"circle",{r:6.3});
         dots.push({el,path,links,duration,cut:r.legs[0]?.delay,fixed,offset:(k+.21+i*.35)/count});
       }
     });
@@ -540,7 +551,7 @@ function mountTPR(host, lang, preview) {
       button.setAttribute("aria-pressed",String(slot!==-1));
     }
     for(const link of result.links) {
-      const {wire,tag,label,badge,custom,limit,hit}=wires.get(link.id);
+      const {wire,tag,label,badge,custom,limit,hit,offset,center}=wires.get(link.id);
       const used=result.routes.filter(r=>r.edges.includes(link.id));
       const loaded=used.filter(r=>r.flow);
       const phaseSet=new Set((loaded.length?loaded:used).map(r=>!r.relay?"direct":r.legs[0].edges.includes(link.id)?"0":"1"));
@@ -555,6 +566,9 @@ function mountTPR(host, lang, preview) {
       wire.setAttribute("aria-pressed",String(s.pinned===link.id));
       wire.setAttribute("aria-label",linkLabel+" "+pair(link)+", "+link.delay+" ms, "+link.load+" / "+gb(link.capacity)+", "+pct(link.utilization)+(link.utilization>1?", "+overload:""));
       const adjusted=!focus && Object.hasOwn(s.caps,link.id);
+      const labelAt=adjusted?center:offset;
+      tag.setAttribute("transform",labelAt);
+      hit.setAttribute("transform",labelAt);
       tag.style.display=hit.style.display=visible && (focus||link.load||adjusted||s.pinned===link.id)?"":"none";
       custom.style.display=adjusted?"":"none";
       limit.textContent=adjusted?gb(link.capacity):"";
@@ -632,12 +646,12 @@ function mountTPR(host, lang, preview) {
         } else if(peak.utilization>1) {
           note.textContent=t(
             "全部 "+load+" 都经 "+m+"，但 "+pair(peak)+" 只能承载 "+gb(peak.capacity)+"。试试在起点 S 分流。",
-            "All "+load+" go via "+m+", but "+pair(peak)+" can carry only "+gb(peak.capacity)+". Try splitting at S.",
+            "S sends "+load+" via "+m+", but "+pair(peak)+" can carry only "+gb(peak.capacity)+". Try splitting at S.",
             load+" をすべて "+m+" 経由で送ると、"+pair(peak)+" の容量 "+gb(peak.capacity)+" を超えます。S で分けてみましょう。");
         } else {
           note.textContent=t(
             "这 "+load+" 先送到 "+m+"，再由 "+m+" 送往 T。每一段都单独选时延最短的路径。",
-            "The same "+load+" travel from S to "+m+" and then to T. Each phase uses its own minimum-delay path.",
+            "S sends "+load+" to "+m+", which forwards it to T. Each phase uses its own minimum-delay path.",
             load+" がまず "+m+" に届き、次に "+m+" から T へ進みます。各区間で最小遅延の経路を選びます。");
         }
         const other=s.relays[1];
@@ -873,7 +887,7 @@ function renderSite(config, page, lang, preview = false, inJaDir = false) {
   const arrow = '<span aria-hidden="true">→</span>';
   const out = '<span class="out" aria-hidden="true">↗</span>';
   const href = (key, language = lang) => {
-    const revision = key === "index" ? "v=tpr4" : "";
+    const revision = key === "index" ? "v=tpr5" : "";
     if (language === "ja" && !preview) {
       const directory = inJaDir ? "./" : "./ja/";
       return directory + key + ".html" + (revision ? "?" + revision : "");

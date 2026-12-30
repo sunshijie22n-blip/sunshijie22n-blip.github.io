@@ -45,7 +45,7 @@ for (const inJaDir of [false, true]) {
   <link rel="stylesheet" href="${root}styles.css?v=3">
   <script defer src="${root}site.config.js?v=4"></script>
   ${key === "index" ? `<link rel="stylesheet" href="${root}tpr.css?v=${cssRevision}">
-  <script defer src="${root}assets/home.js?v=${revision(bundle)}"></script>` : `<script defer src="${root}app.js?v=tpr4"></script>`}
+  <script defer src="${root}assets/home.js?v=${revision(bundle)}"></script>` : `<script defer src="${root}app.js?v=tpr5"></script>`}
 </head>
 <body data-page="${key}"${inJaDir ? ' data-locale="ja"' : ""}>
 <div id="site">
