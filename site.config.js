@@ -14,7 +14,10 @@ window.SITE_CONFIG = {
     },
     email: "sun.shijie.22n@st.kyoto-u.ac.jp",
     github: "https://github.com/sunshijie22n-blip",
-    cv: "" // 例如："./assets/cv.pdf"；请同时放入相应文件。
+    cv: {
+      zh: "./assets/Sun-Shijie-CV-ZH.pdf",
+      en: "./assets/Sun-Shijie-CV-EN.pdf"
+    } // PDF 放入 assets/；某种语言留空时，隐藏对应下载入口。
   },
   interests: [
     {

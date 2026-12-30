@@ -6,7 +6,7 @@
     zh: {
       skip: "跳转至正文", profileLabel: "个人资料", navigationLabel: "主导航", filterLabel: "筛选作品",
       aboutNav: "关于我", researchNav: "研究兴趣", workNav: "论文与项目", educationNav: "教育经历", contactNav: "联系我",
-      sidebarNote: "研究、学习与记录。", welcome: "欢迎来到我的个人主页", exploreWork: "查看论文与项目", downloadCV: "下载简历", getInTouch: "联系我",
+      sidebarNote: "研究、学习与记录。", welcome: "欢迎来到我的个人主页", exploreWork: "查看论文与项目", downloadCV: "下载简历", cvTitle: "学术简历", getInTouch: "联系我",
       researchTitle: "研究兴趣", researchSubtitle: "RESEARCH INTERESTS", workTitle: "论文与项目", workSubtitle: "SELECTED WORK",
       educationTitle: "教育经历", educationSubtitle: "EDUCATION", contactTitle: "联系我", contactSubtitle: "GET IN TOUCH",
       allFilter: "全部", publicationsFilter: "论文", projectsFilter: "项目", contactNote: "欢迎交流研究与项目。", backToTop: "回到顶部",
@@ -17,7 +17,7 @@
     en: {
       skip: "Skip to content", profileLabel: "Profile", navigationLabel: "Main navigation", filterLabel: "Filter work",
       aboutNav: "About", researchNav: "Research", workNav: "Selected work", educationNav: "Education", contactNav: "Contact",
-      sidebarNote: "Research, learning, and notes.", welcome: "WELCOME TO MY PERSONAL WEBSITE", exploreWork: "Explore my work", downloadCV: "Download CV", getInTouch: "Get in touch",
+      sidebarNote: "Research, learning, and notes.", welcome: "WELCOME TO MY PERSONAL WEBSITE", exploreWork: "Explore my work", downloadCV: "Download CV", cvTitle: "Academic CV", getInTouch: "Get in touch",
       researchTitle: "Research interests", researchSubtitle: "", workTitle: "Selected work", workSubtitle: "",
       educationTitle: "Education", educationSubtitle: "", contactTitle: "Contact", contactSubtitle: "",
       allFilter: "All", publicationsFilter: "Publications", projectsFilter: "Projects", contactNote: "Always happy to discuss research and projects.", backToTop: "Back to top",
@@ -46,6 +46,16 @@
       if (allowRelative && url.protocol === "file:" && !/^[a-z][a-z0-9+.-]*:/i.test(raw)) return raw;
     } catch { /* Ignore invalid links. */ }
     return null;
+  };
+  const setCVDownload = (anchor, value, cvLanguage) => {
+    const href = safeURL(value, true);
+    anchor.hidden = !href;
+    if (!href) { anchor.removeAttribute("href"); return false; }
+    anchor.href = href;
+    anchor.download = `Sun-Shijie-CV-${cvLanguage.toUpperCase()}.pdf`;
+    anchor.type = "application/pdf";
+    anchor.setAttribute("aria-label", cvLanguage === "zh" ? "下载中文简历（PDF）" : "Download English CV (PDF)");
+    return true;
   };
   const link = (label, value) => {
     const href = safeURL(value);
@@ -103,8 +113,11 @@
     name.textContent = localized(profile.name); name.append(el("span", "name-dot", "."));
     document.querySelector(".identity").setAttribute("aria-label", `${localized(profile.name)} · ${text.aboutNav}`);
     setText("hero-secondary", profile.secondaryName); setText("hero-field", profile.field); setText("hero-intro", profile.intro);
-    const cv = document.getElementById("cv-link"); const cvURL = safeURL(profile.cv, true);
-    cv.hidden = !cvURL; if (cvURL) { cv.href = cvURL; cv.target = "_blank"; cv.rel = "noopener noreferrer"; }
+    const cvPaths = typeof profile.cv === "string" ? { zh: profile.cv, en: profile.cv } : profile.cv || {};
+    setCVDownload(document.getElementById("cv-link"), cvPaths[language], language);
+    const hasEnglishCV = setCVDownload(document.getElementById("cv-en-link"), cvPaths.en, "en");
+    const hasChineseCV = setCVDownload(document.getElementById("cv-zh-link"), cvPaths.zh, "zh");
+    document.getElementById("cv-downloads").hidden = !hasEnglishCV && !hasChineseCV;
     const research = document.getElementById("research-list"); research.replaceChildren();
     (config.interests || []).forEach(item => {
       const row = el("div", "interest-item");
