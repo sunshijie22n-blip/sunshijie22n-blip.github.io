@@ -1,5 +1,5 @@
 // Read only the CV commands defined in main.tex. Treat all arguments as text.
-function renderResume(source) {
+function renderResume(source, lang = "en") {
   const body = source.match(/^\s*\\begin\{document\}([\s\S]*?)^\s*\\end\{document\}/m)?.[1];
   if (!body) throw new Error("Missing CV body");
   const plain = value => value.replace(/\\([%&#_$])/g, "$1").replace(/~/g, " ").trim();
@@ -7,9 +7,15 @@ function renderResume(source) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const result = [];
   let list = false;
+  let paper = false;
   const closeList = () => {
     if (list) result.push("</ul>");
     list = false;
+  };
+  const closePaper = () => {
+    closeList();
+    if (paper) result.push("</article>");
+    paper = false;
   };
   for (const line of body.split(/\r?\n/)) {
     const match = line.trim().match(/^\\cv([a-zA-Z]+)(.*)$/);
@@ -17,15 +23,16 @@ function renderResume(source) {
     const tag = match[1];
     const fields = Array.from(match[2].matchAll(/\{([^{}]*)\}/g), part => escape(plain(part[1])));
     const [a,b,c] = fields;
-    const count = {Name:2, Contact:3, Section:1, Entry:2, Text:1, Point:1, Skill:2, Paper:3}[tag];
+    const count = {Name:2, Contact:3, Section:1, Entry:2, Text:1, Point:1, Skill:2, Paper:3, Code:2}[tag];
     if (fields.length !== count) throw new Error("Bad CV command: " + tag);
-    if (tag !== "Point") closeList();
+    if (tag !== "Point") closePaper();
     if (tag === "Name") result.push('<header class="row"><h1>' + a + '</h1><p class="role">' + b + '</p></header>');
     if (tag === "Contact") {
       const links = fields.map((field,i) => field && '<a href="' + (i ? "https://" : "mailto:") + field + '">' + field + '</a>');
       result.push('<address>' + links.filter(Boolean).join('') + '</address>');
     }
     if (tag === "Section") result.push('<h2>' + a + '</h2>');
+    if (tag === "Code") result.push('<p class="code-link">' + a + ' <a href="https://' + b + '">' + b + '</a></p>');
     if (tag === "Entry") result.push('<div class="row entry"><h3>' + a + '</h3><span>' + b + '</span></div>');
     if (tag === "Text") result.push('<p>' + a + '</p>');
     if (tag === "Skill") result.push('<p class="skill"><strong>' + a + '</strong> ' + b + '</p>');
@@ -34,9 +41,17 @@ function renderResume(source) {
       list = true;
       result.push('<li>' + a + '</li>');
     }
-    if (tag === "Paper") result.push('<article><div class="row"><h3>' + a + '</h3><span>' + b + '</span></div><p lang="en">' + c + '</p></article>');
+    if (tag === "Paper") {
+      paper = true;
+      result.push("<article>");
+      if (lang === "zh") {
+        result.push('<div class="row"><h3>' + a + '</h3><span>' + b + '</span></div><p lang="en"><i>' + c + '</i></p>');
+      } else {
+        result.push('<h3>' + c + '</h3><div class="row"><i>' + a + '</i><span>' + b + '</span></div>');
+      }
+    }
   }
-  closeList();
+  closePaper();
   if (!result.length) throw new Error("Empty CV");
   return result.join("\n");
 }
@@ -54,7 +69,7 @@ if (typeof document === "undefined") {
         return response.text();
       })
       .then(tex => {
-        const markup = renderResume(tex);
+        const markup = renderResume(tex, lang);
         const main = document.querySelector("main");
         if (main.innerHTML.trim() !== markup) main.innerHTML = markup;
       })

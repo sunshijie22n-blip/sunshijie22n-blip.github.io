@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Sun Shijie · Résumé</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./resume.css?v=1">
+  <link rel="stylesheet" href="./resume.css?v=2">
   <link rel="alternate" hreflang="zh-CN" href="./zh.html">
   <link rel="alternate" hreflang="en" href="./en.html">
-  <script defer src="./resume.js?v=1"></script>
+  <script defer src="./resume.js?v=2"></script>
 </head>
 <body>
   <nav aria-label="Résumé navigation">
@@ -28,27 +28,29 @@
 <p class="skill"><strong>Programming and tools</strong> Python, C/C++, Linux, NetworkX, MySQL</p>
 <p class="skill"><strong>Networking</strong> TCP/IP, shortest paths, multipath routing, traffic engineering, load balancing</p>
 <p class="skill"><strong>Optimization</strong> Linear and mixed-integer programming, heuristic algorithms, DOcplex, IBM CPLEX</p>
-<h2>Research and algorithm development</h2>
-<div class="row entry"><h3>Delay constraints in multipath routing (DD-TPR)</h3><span>Kyoto University</span></div>
+<h2>First-author papers and algorithm development</h2>
+<p class="code-link">Selected GLOBECOM and HPSR experiments <a href="https://github.com/sunshijie22n-blip/two-phase-routing">github.com/sunshijie22n-blip/two-phase-routing</a></p>
+<article>
+<h3>Partial Two-Phase Routing for Reducing Deployment Complexity</h3><div class="row"><i>IEEE GLOBECOM</i><span>Dec 2026</span></div>
 <ul>
-<li>Computed shortest paths and path delays in Python with NetworkX to identify intermediate nodes that meet differential delay constraints.</li>
-<li>Built a mixed-integer linear program in DOcplex and solved it with CPLEX to minimize peak link utilization by optimizing traffic splits for each source-destination pair.</li>
-<li>Compared DD-TPR with shortest-path, two-phase, and explicit routing on six networks. Requiring equal path delays increased the mean normalized congestion ratio by at most 0.1% relative to standard two-phase routing.</li>
-</ul>
-<div class="row entry"><h3>Partial deployment of two-phase routing (P-TPR)</h3><span>Kyoto University</span></div>
-<ul>
-<li>Set a limit on how many source-destination pairs could use traffic steering. Optimized pair selection and traffic splits together, leaving other traffic on default shortest paths.</li>
+<li>Developed P-TPR to steer traffic for a limited number of source-destination pairs. A mixed-integer program selects the pairs and optimizes their traffic splits. Other traffic follows shortest paths.</li>
 <li>Across six networks with 12 to 54 nodes, P-TPR required 85% to 97% fewer configured pairs than full two-phase routing, with at most a 10% increase in peak link utilization.</li>
 </ul>
-<div class="row entry"><h3>Heuristic optimization and benchmarking</h3><span>Python / Linux</span></div>
+</article>
+<article>
+<h3>DD-TPR: Differential Delay-Aware Two-Phase Routing Model</h3><div class="row"><i>IEEE HPSR</i><span>Jun 2026</span></div>
 <ul>
-<li>Implemented a heuristic for larger networks and compared solution quality and runtime against a mixed-integer programming solver.</li>
-<li>Ran parallel experiments across traffic matrices and delay limits. Fixed random seeds, saved network inputs, and aggregated congestion ratios, constraint violations, and solver runtimes across trials.</li>
+<li>Designed DD-TPR to limit delay differences that can cause packet reordering. Computed path delays with NetworkX and used CPLEX to optimize each pair&#39;s delay window and traffic splits.</li>
+<li>Across six networks, requiring equal delays on all paths used by each pair increased the mean normalized congestion ratio by at most 0.1% relative to standard two-phase routing.</li>
 </ul>
-<h2>First-author papers and manuscript</h2>
-<article><div class="row"><h3>IEEE GLOBECOM</h3><span>Dec 2026</span></div><p lang="en">Partial Two-Phase Routing for Reducing Deployment Complexity</p></article>
-<article><div class="row"><h3>IEEE HPSR</h3><span>Jun 2026</span></div><p lang="en">DD-TPR: Differential Delay-Aware Two-Phase Routing Model</p></article>
-<article><div class="row"><h3>IEEE TNSM</h3><span>Journal manuscript under revision</span></div><p lang="en">Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting</p></article>
+</article>
+<article>
+<h3>Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting</h3><div class="row"><i>IEEE TNSM</i><span>Journal manuscript under revision</span></div>
+<ul>
+<li>Implemented a heuristic for larger networks where solving DD-TPR exactly is slow. Benchmarked peak link utilization and runtime against the mixed-integer linear programming model.</li>
+<li>Ran parallel experiments in Python on Linux across traffic matrices and delay limits. Measured how often delay differences exceeded the limit and saved the seeds, topologies and traffic inputs for reproducibility.</li>
+</ul>
+</article>
   </main>
 </body>
 </html>

@@ -5,7 +5,7 @@ const render = require("./resume.js");
 
 for (const lang of ["zh", "en"]) {
   const zh = lang === "zh";
-  const body = render(fs.readFileSync(path.join(__dirname, lang, "main.tex"), "utf8"));
+  const body = render(fs.readFileSync(path.join(__dirname, lang, "main.tex"), "utf8"), lang);
   const html = `<!doctype html>
 <html lang="${zh ? "zh-CN" : "en"}">
 <head>
@@ -13,10 +13,10 @@ for (const lang of ["zh", "en"]) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${zh ? "孙时捷 · 求职简历" : "Sun Shijie · Résumé"}</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./resume.css?v=1">
+  <link rel="stylesheet" href="./resume.css?v=2">
   <link rel="alternate" hreflang="zh-CN" href="./zh.html">
   <link rel="alternate" hreflang="en" href="./en.html">
-  <script defer src="./resume.js?v=1"></script>
+  <script defer src="./resume.js?v=2"></script>
 </head>
 <body>
   <nav aria-label="${zh ? "简历导航" : "Résumé navigation"}">

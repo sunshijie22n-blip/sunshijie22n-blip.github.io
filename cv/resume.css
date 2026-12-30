@@ -19,14 +19,22 @@ address { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 0; mar
 address a + a { border-left: 1px solid #999; padding-left: 13px; margin-left: 13px; }
 h2 { margin: 24px 0 10px; border-bottom: 1px solid; padding-bottom: 4px; font-size: 1.23em; line-height: 1.45; }
 h3 { font-size: 1em; text-wrap: balance; }
-.entry,article { margin: 13px 0 2px; }
+.entry { margin: 13px 0 2px; }
+.code-link { font-size: .9em; margin-bottom: 16px; }
+.code-link a { display: inline-block; max-width: 100%; text-decoration: underline; text-underline-offset: 3px;
+  font-family: "Times New Roman", Times, serif; }
+article + article { margin-top: 22px; }
+article .row { align-items: baseline; }
+article ul { margin-top: 6px; }
+article li + li { margin-top: 5px; }
 h2 + .entry, h2 + article { margin-top: 0; }
 .row > span { font-size: .94em; }
 .skill + .skill { margin-top: 4px; }
 .skill strong { margin-right: .7em; }
 ul { padding-left: 1.2em; }
 li { margin-top: 4px; }
-article p { font-size: .96em; }
+article p,article .row > i,article .row > span { color: #404040; }
+article p { font: italic 1em/1.45 "Times New Roman", Times, serif; text-wrap: balance; }
 @media (max-width: 660px) {
   body,html:lang(zh) body { padding: 0 20px 32px; font-size: 16px; }
   nav { margin-bottom: 24px; padding: 11px 0; }
@@ -39,7 +47,9 @@ article p { font-size: .96em; }
   .skill strong { display: block; }
   .skill + .skill { margin-top: 7px; }
   h2 { margin-top: 21px; }
-  .entry, article { margin-top: 15px; }
+  .entry { margin-top: 15px; }
+  article p { margin-top: 4px; }
+  article h3 + .row { flex-direction: row; column-gap: 12px; }
   li { margin-top: 6px; }
 }
 @page { size:A4; margin:16mm 18mm; }
@@ -52,7 +62,10 @@ article p { font-size: .96em; }
   address a + a { margin:0; padding:0; border:0; }
   h2 { margin:9pt 0 4pt; padding-bottom:1pt; }
   h2,.entry { break-after:avoid; }
+  .code-link { margin-bottom: 6pt; break-after: avoid; }
   .entry,article { margin:6pt 0 1pt; }
+  article + article { margin-top:10pt; }
+  article ul,article li + li { margin-top:3pt; }
   .skill strong { display:inline; }
   li,.skill + .skill { margin-top:2pt; }
   article,li { break-inside:avoid; }

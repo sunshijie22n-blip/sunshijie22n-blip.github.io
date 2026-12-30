@@ -22,7 +22,9 @@
 \newcommand{\cvText}[1]{#1\par}
 \newcommand{\cvSkill}[2]{\par\smallskip\textbf{#1}\hspace{0.9em}#2\par}
 \newcommand{\cvPoint}[1]{\par\vspace{3pt}\begingroup\hangindent=1.2em\hangafter=1\makebox[1.2em][l]{\hspace{0.2em}\textbullet}#1\par\endgroup}
-\newcommand{\cvPaper}[3]{\par\addvspace{7pt}\textbf{#1}\hfill #2\par\vspace{1pt}{\small #3\par}}
+\newcommand{\cvPaper}[3]{\par\addvspace{12pt}\textbf{#1}\hfill{\small #2}\par\nobreak\vspace{1pt}{\itshape #3\par}\nobreak}
+
+\newcommand{\cvCode}[2]{{\small #1\enspace\textbar\enspace\href{https://#2}{#2}\par}}
 
 \hypersetup{pdftitle={孙时捷 | 网络研发与网络优化算法},pdfauthor={孙时捷}}
 \begin{document}
@@ -43,23 +45,20 @@
 \cvSkill{网络与协议}{TCP/IP、最短路径算法、多路径路由、流量工程、负载均衡}
 \cvSkill{建模与求解}{线性规划、混合整数线性规划（MILP）、启发式算法、DOcplex、IBM CPLEX}
 
-\cvSection{网络优化研究与开发}
-\cvEntry{多路径路由中的时延差控制（DD-TPR）}{京都大学}
-\cvPoint{用 Python 和 NetworkX 计算最短路径和路径时延，筛选满足时延差约束的中间节点。}
-\cvPoint{用 DOcplex 建立混合整数线性规划模型，通过 CPLEX 优化分流比例，降低最大链路利用率。}
-\cvPoint{在 6 个网络上与最短路径路由、常规两阶段路由和显式路由对比。当路径间时延差限定为零时，平均归一化拥塞比相较于常规两阶段路由的增幅不超过 0.1\%。}
+% 每篇论文后紧跟研究内容和结果。新增论文时复制一组 cvPaper 和 cvPoint。
+\cvSection{第一作者论文与研发经历}
+\cvCode{两篇会议论文的部分实验代码}{github.com/sunshijie22n-blip/two-phase-routing}
 
-\cvEntry{降低两阶段路由的部署复杂度（P-TPR）}{京都大学}
-\cvPoint{限制需要单独配置的源宿节点对数量，联合优化分流对象及比例，其余流量沿最短路径转发。}
-\cvPoint{在 6 个规模为 12 至 54 个节点的测试网络中，相较于全面部署两阶段路由，需单独配置的节点对减少了 85\% 至 97\%，最大链路利用率的相对增幅不超过 10\%。}
+\cvPaper{减少路由配置量（P-TPR）}{IEEE GLOBECOM · 2026 年 12 月}{Partial Two-Phase Routing for Reducing Deployment Complexity}
+\cvPoint{在可配置的源宿节点对数量有限时，用混合整数规划同时决定哪些节点对需要分流、各条路径分担多少流量。其余流量沿最短路径转发。}
+\cvPoint{在 6 个测试网络（12 至 54 个节点）中，相比全面部署两阶段路由，需单独配置的节点对减少了 85\% 至 97\%，最大链路利用率的相对增幅不超过 10\%。}
 
-\cvEntry{启发式求解与批量评估}{Python / Linux}
-\cvPoint{实现面向大规模网络的启发式求解算法，以 MILP 求解结果为基准，比较解的质量与计算时间。}
-\cvPoint{用多进程批量运行不同流量矩阵和时延阈值下的实验。固定随机种子，保存拓扑与流量输入，按次记录并汇总拥塞比、约束违反率和求解时间。}
+\cvPaper{控制多路径传输的时延差（DD-TPR）}{IEEE HPSR · 2026 年 6 月}{DD-TPR: Differential Delay-Aware Two-Phase Routing Model}
+\cvPoint{为降低多路径传输中数据包乱序的风险，用 NetworkX 计算候选路径的时延，再用 CPLEX 为每个源宿对联合优化时延区间和分流比例。}
+\cvPoint{在 6 个测试网络中，即使要求同一源宿对的所有分流路径时延相同，平均归一化拥塞比相较于常规两阶段路由的增幅也不超过 0.1\%。}
 
-\cvSection{第一作者论文与稿件}
-\cvPaper{IEEE GLOBECOM}{2026 年 12 月}{Partial Two-Phase Routing for Reducing Deployment Complexity}
-\cvPaper{IEEE HPSR}{2026 年 6 月}{DD-TPR: Differential Delay-Aware Two-Phase Routing Model}
-\cvPaper{IEEE TNSM}{期刊稿件，返修中}{Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting}
+\cvPaper{大规模网络的路由优化}{IEEE TNSM · 期刊稿件返修中}{Differential Delay-Aware Two-Phase Routing for Multipath Traffic Splitting}
+\cvPoint{针对大规模网络上精确求解 DD-TPR 耗时长的问题，开发启发式算法。以混合整数线性规划为基准，对比两种方法的最大链路利用率和求解时间。}
+\cvPoint{在 Linux 上用 Python 多进程并行测试不同流量矩阵和时延阈值，统计时延差约束违反率。固定随机种子并保存网络拓扑和流量输入，便于复现实验。}
 
 \end{document}
