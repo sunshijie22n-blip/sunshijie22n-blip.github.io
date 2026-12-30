@@ -62,12 +62,12 @@ function renderSite(config, page, lang, preview = false, inJaDir = false) {
   const arrow = '<span aria-hidden="true">→</span>';
   const out = '<span class="out" aria-hidden="true">↗</span>';
   const href = (key, language = lang) => {
+    const revision = key === "index" ? "v=lab2" : "";
     if (language === "ja" && !preview) {
       const directory = inJaDir ? "./" : "./ja/";
-      const offline = typeof location !== "undefined" && location.protocol === "file:";
-      return directory + (key === "index" && !offline ? "" : key + ".html");
+      return directory + key + ".html" + (revision ? "?" + revision : "");
     }
-    return `${root}${key}.html?${preview ? "preview=1&amp;" : ""}lang=${language}`;
+    return `${root}${key}.html?${preview ? "preview=1&amp;" : ""}lang=${language}${revision ? "&amp;" + revision : ""}`;
   };
   const nav = Object.keys(pages).map(key =>
     `<a href="${href(key)}"${page === key ? ' aria-current="page"' : ""}>${label(key)}</a>`
@@ -103,11 +103,15 @@ function renderSite(config, page, lang, preview = false, inJaDir = false) {
           ${cv ? `<a href="${cv}"${cvTarget}>${t("查看简历","View CV",cvLabel)} ${arrow}</a>` : ""}
           <a href="${href("contact")}">${label("contact")} ${arrow}</a>
         </div>
+        <a class="lab-jump" href="#tpr">${t("试试两阶段路由","Try two-phase routing","二段階ルーティングを試す")} ↓</a>
       </div>
-      <a class="illustration" href="${href("research")}">
+      <div id="tpr" data-tpr data-research="${href("research")}" tabindex="-1">
+        <div class="illustration">
         <img src="${root}assets/routing.svg" width="460" height="332" alt="${t("流量从源节点经两个中间节点分别到达目的节点", "Traffic takes two routes through different intermediate nodes from source to destination", "送信元から異なる中継ノードを経て宛先に至る二つの経路")}">
-        <span class="caption"><span>${t("两阶段路由示意图", "Two-phase routing", "二段階ルーティングの例")}</span><span>${label("research")} ${arrow}</span></span>
-      </a>
+        <span class="caption"><span>${t("两阶段路由示意图", "Two-phase routing", "二段階ルーティングの例")}</span><a href="${href("index")}&amp;retry=1#tpr">${t("重新加载交互图","Reload demo","デモを再読み込み")} ↻</a></span>
+        <noscript>${t("请启用 JavaScript 操作路由图。","Enable JavaScript to interact with the network.","操作するには JavaScript を有効にしてください。")}</noscript>
+        </div>
+      </div>
     </div>`;
   }
 
@@ -217,6 +221,9 @@ function start() {
   document.title = view.title;
   document.querySelector('meta[name="description"]').content = view.description;
   document.getElementById("site").innerHTML = view.content;
+  if (page === "index" && typeof mountTPR === "function") {
+    mountTPR(document.querySelector("[data-tpr]"), lang, preview);
+  }
 }
 
 if (typeof module !== "undefined" && module.exports) module.exports = {pages, languages, escapeHtml, renderSite};

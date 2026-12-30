@@ -266,7 +266,7 @@
     if (section) updatePreview(section, pageCode(doc.documentElement.lang));
   });
   function showPage(lang) {
-    frame.src = "./" + previewPage + ".html?preview=1&lang=" + lang;
+    frame.src = "./" + previewPage + ".html?preview=1&lang=" + lang + "&v=lab2";
   }
   for (const code of codes) $(code).onclick = () => showPage(code);
   $("view").onclick = () => {

@@ -6,9 +6,13 @@
 
 ## 首页的两阶段路由实验
 
-点击 A–G 选择一到两个中继节点，再次点击可取消其中一个。已经选择两个时，新节点会轮流替换现有中继。拖动滑块调整 S 到 T 的流量需求和分流比例。点连线可固定查看负载，再点一次取消。点问号查看两条路径的流量、时延和全部链路的利用率。
+[中文](https://sunshijie22n-blip.github.io/index.html?lang=zh&v=lab2#tpr) · [English](https://sunshijie22n-blip.github.io/index.html?lang=en&v=lab2#tpr) · [日本語](https://sunshijie22n-blip.github.io/ja/index.html?v=lab2#tpr)
 
-每份流量依次走两段最短时延路径。共享链路的负载相加。利用率等于请求负载除以容量，超过 100% 时显示红色叹号。「自动均衡」按 1% 的分流步长比较所有中继组合，选择峰值利用率最低的方案。「挑战」包含三关，需求固定，需自行调整中继与分流比例达到目标。
+先选「路径 1」或「路径 2」，再点 A–G 中未使用的中继，只会改动所选路径。点正在使用的中继会切换到对应路径。拖动「流量需求」改变总量，「分流比例」控制路径 1 的份额。调到 0% 或 100% 可让全部流量走一条路径，空闲路径显示为虚线。点连线查看负载、时延并调整容量。
+
+每份流量依次走两段最短时延路径，经过同一链路时负载相加。利用率超过 100% 的链路标红。「优化分流」保留中继，「自动选路」连同中继组合一起比较，目标都是以 1% 的分流步长找到最低峰值利用率。
+
+「撤销」可退回上一步。在同一标签页切换语言会保留实验设置。「挑战」中需求和容量固定，重试只重置当前关，退出后恢复原实验。
 
 这是一个单一需求的教学示例，未模拟排队或丢包。网络和计算逻辑在 [tpr-model.js](./tpr-model.js)，控件、三语文案与关卡在 [tpr.js](./tpr.js)，样式在 [tpr.css](./tpr.css)。静态示意图保留为禁用 JavaScript 时的备用内容。完整的多需求模型和论文实验见 [two-phase-routing](https://github.com/sunshijie22n-blip/two-phase-routing)。
 
@@ -43,4 +47,4 @@
 
 在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，再访问 [本地主页](http://127.0.0.1:8000/) 或 [本地编辑器](http://127.0.0.1:8000/edit.html)。
 
-所有栏目共用 `app.js` 和 `styles.css`。普通浏览器打开时会读取最新的 `site.config.js`。如需同步无 JavaScript 时显示的静态正文和搜索摘要，运行 `node build.cjs` 并提交根目录与 `ja/` 中生成的 HTML 文件。可用 `node build.cjs --check` 检查静态内容是否与资料一致。
+所有栏目共用 `app.js` 和 `styles.css`。普通浏览器打开时会读取最新的 `site.config.js`。如需同步无 JavaScript 时显示的静态正文和搜索摘要，运行 `node build.cjs` 并提交根目录与 `ja/` 中生成的 HTML 文件。修改 `app.js`、`tpr.js` 或 `tpr-model.js` 后也要运行该命令，并提交自动生成的 `assets/home.js`。中、英、日文首页共用这一份脚本。可用 `node build.cjs --check` 检查生成结果，用 `node tpr-model.test.cjs` 检查路由计算。

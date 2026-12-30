@@ -53,16 +53,35 @@ const TPR = (() => {
       throw new RangeError("Demand must be an integer from 0 to 20");
     }
   }
-  function evaluate(selected, demand, split = 50) {
-    checkDemand(demand);
+  function capacityMap(overrides) {
+    if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
+      throw new TypeError("Expected a map of link capacities");
+    }
+    const capacities = Object.create(null);
+    for (const edge of edges) capacities[edge.id] = edge.capacity;
+    for (const [id, value] of Object.entries(overrides)) {
+      if (!(id in capacities) || !Number.isInteger(value) || value < 1 || value > 20) {
+        throw new RangeError("Expected an existing link and a capacity from 1 to 20");
+      }
+      capacities[id] = value;
+    }
+    return capacities;
+  }
+
+  function checkSelection(selected, split) {
     if (!Array.isArray(selected) || selected.length < 1 || selected.length > 2 ||
         new Set(selected).size !== selected.length) {
       throw new RangeError("Select one or two distinct relays");
     }
-    if (selected.length === 1) split = 100;
-    if (!Number.isInteger(split) || split < 0 || split > 100) {
+    if (selected.length === 2 && (!Number.isInteger(split) || split < 0 || split > 100)) {
       throw new RangeError("Split must be an integer percentage");
     }
+  }
+  function evaluate(selected, demand, split = 50, capacities = {}) {
+    checkDemand(demand);
+    checkSelection(selected, split);
+    const limits = capacityMap(capacities);
+    if (selected.length === 1) split = 100;
     // Sum in hundredths to avoid rounding errors at the capacity threshold.
     const loads = Object.create(null);
     const routes = selected.map((relay, i) => {
@@ -74,35 +93,68 @@ const TPR = (() => {
     });
     const links = edges.map(edge => {
       const units = loads[edge.id] || 0;
-      return { ...edge, load: units / 100, utilization: units / (100 * edge.capacity) };
+      const capacity = limits[edge.id];
+      return { ...edge, capacity, load: units / 100, utilization: units / (100 * capacity) };
     });
     return { routes, links, maxUtilization: Math.max(...links.map(link => link.utilization)) };
   }
 
-  // Every link load scales with demand. Solve once at unit demand, breaking
-  // ties by average delay, then by the fixed relay and percentage order.
-  let best;
-  function optimize(demand) {
+  // For a fixed pair, links carry either one share or the whole demand.
+  // Only the lowest capacity in each group affects the peak. Multiplying by
+  // demand / 100 would scale all candidates equally for positive demands.
+  function pairScore(first, second, limits) {
+    let left = Infinity, right = Infinity, shared = Infinity;
+    for (const id of first.edges) {
+      if (second.edges.includes(id)) shared = Math.min(shared, limits[id]);
+      else left = Math.min(left, limits[id]);
+    }
+    for (const id of second.edges) {
+      if (!first.edges.includes(id)) right = Math.min(right, limits[id]);
+    }
+    return split => Math.max(split / left, (100 - split) / right, 100 / shared);
+  }
+
+  function balance(selected, demand, split = 50, capacities = {}) {
     checkDemand(demand);
+    checkSelection(selected, split);
+    if (selected.length !== 2) throw new RangeError("Balancing requires two relays");
+    const score = pairScore(route(selected[0]), route(selected[1]), capacityMap(capacities));
+    if (!demand) return split;
+    let best = split, peak = score(split);
+    for (let p = 0; p <= 100; p++) {
+      const candidate = score(p);
+      if (candidate < peak || (candidate === peak && Math.abs(p - split) < Math.abs(best - split))) {
+        best = p;
+        peak = candidate;
+      }
+    }
+    return best;
+  }
+
+  function optimize(demand, capacities = {}) {
+    checkDemand(demand);
+    const limits = capacityMap(capacities);
     if (demand === 0) return { relays: ["C", "E"], split: 50 };
-    if (!best) {
-      for (let i = 0; i < relays.length; i++) {
-        for (let j = i + 1; j < relays.length; j++) {
-          const pair = [relays[i], relays[j]];
-          for (let split = 1; split < 100; split++) {
-            const { routes, maxUtilization } = evaluate(pair, 1, split);
-            const delay = routes[0].delay * split + routes[1].delay * (100 - split);
-            if (!best || maxUtilization < best.maxUtilization ||
-                (maxUtilization === best.maxUtilization && delay < best.delay)) {
-              best = { pair, split, maxUtilization, delay };
-            }
+    let best;
+    for (let i = 0; i < relays.length; i++) {
+      for (let j = i + 1; j < relays.length; j++) {
+        const first = route(relays[i]), second = route(relays[j]);
+        const score = pairScore(first, second, limits);
+        for (let split = 0; split <= 100; split++) {
+          const peak = score(split);
+          const single = split === 0 || split === 100;
+          const delay = first.delay * split + second.delay * (100 - split);
+          // Favor two active paths on equal peaks, then lower weighted delay.
+          if (!best || peak < best.peak || (peak === best.peak &&
+              (single !== best.single ? !single : delay < best.delay))) {
+            best = { pair: [relays[i], relays[j]], split, peak, single, delay };
           }
         }
       }
     }
-    return { relays: [...best.pair], split: best.split };
+    return { relays: best.pair, split: best.split };
   }
-  return { nodes, relays, edges, route, evaluate, optimize };
+  return { nodes, relays, edges, route, evaluate, balance, optimize };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = TPR;
