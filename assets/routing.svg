@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 332" fill="none">
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse" x="12" y="4">
+      <circle cx="1.5" cy="1.5" r="1" fill="#c2b9a8" opacity=".62"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".68" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="paper"><rect width="460" height="332" fill="url(#fade)"/></mask>
+    <circle id="router" r="5" fill="#f8f7f3" stroke="#94968b" stroke-width="1.6"/>
+    <g id="terminal">
+      <circle r="14" fill="#f8f7f3" stroke="#30352f" stroke-width="1.5"/>
+      <circle r="8" fill="#30352f"/>
+    </g>
+    <path id="pointer" d="M-6-4 5 0-6 4Z"/>
+  </defs>
+  <rect x="-30" y="-15" width="520" height="362" fill="url(#grid)" mask="url(#paper)"/>
+  <g stroke="#c5c4b9" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M44 166 88 60 190 81 275 40 359 78 416 166 367 258 269 245 180 292 98 267Z"/>
+    <path d="M88 60 118 118 176 177 190 81 231 132 275 40 285 142 359 78 339 178 416 166"/>
+    <path d="M44 166 176 177 231 132 285 142 339 178 367 258 323 216 269 245 213 215 180 292 129 207 98 267"/>
+    <path d="M118 118 129 207 176 177 213 215 231 132M213 215 285 142 269 245M285 142 323 216 339 178"/>
+  </g>
+  <g stroke-width="2.8" stroke-linejoin="round">
+    <path stroke="#933f35" d="M44 166 118 118 190 81 285 142 359 78 416 166"/>
+    <path stroke="#39766e" d="M44 166 129 207 213 215 269 245 323 216 416 166"/>
+  </g>
+  <g fill="#933f35">
+    <use href="#pointer" transform="translate(82 141) rotate(-33)"/>
+    <use href="#pointer" transform="translate(240 113) rotate(33)"/>
+    <use href="#pointer" transform="translate(389 124) rotate(57)"/>
+  </g>
+  <g fill="#39766e">
+    <use href="#pointer" transform="translate(86 186) rotate(26)"/>
+    <use href="#pointer" transform="translate(243 231) rotate(28)"/>
+    <use href="#pointer" transform="translate(369 191) rotate(-28)"/>
+  </g>
+  <use href="#router" x="88" y="60"/><use href="#router" x="275" y="40"/>
+  <use href="#router" x="176" y="177"/><use href="#router" x="231" y="132"/>
+  <use href="#router" x="339" y="178"/><use href="#router" x="367" y="258"/>
+  <use href="#router" x="180" y="292"/><use href="#router" x="98" y="267"/>
+  <g fill="#f8f7f3" stroke-width="2.2">
+    <g stroke="#933f35">
+      <circle cx="118" cy="118" r="5"/><circle cx="285" cy="142" r="5"/><circle cx="359" cy="78" r="5"/>
+      <circle cx="190" cy="81" r="13"/><circle cx="190" cy="81" r="6" fill="#933f35"/>
+    </g>
+    <g stroke="#39766e">
+      <circle cx="129" cy="207" r="5"/><circle cx="213" cy="215" r="5"/><circle cx="323" cy="216" r="5"/>
+      <circle cx="269" cy="245" r="13"/><circle cx="269" cy="245" r="6" fill="#39766e"/>
+    </g>
+  </g>
+  <use href="#terminal" x="44" y="166"/><use href="#terminal" x="416" y="166"/>
+  <g font-family="Georgia,serif" font-style="italic" font-size="25" fill="#30352f" stroke="#f8f7f3" stroke-width="6" paint-order="stroke" text-anchor="middle">
+    <text x="16" y="173">s</text><text x="444" y="173">t</text>
+    <text x="190" y="48" fill="#933f35">m₁</text><text x="269" y="286" fill="#39766e">m₂</text>
+  </g>
+</svg>

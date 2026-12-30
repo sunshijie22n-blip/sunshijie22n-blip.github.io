@@ -1,0 +1,92 @@
+:root {
+  --paper: #f8f7f3;
+  --ink: #292c2a;
+  --accent: #8b3932;
+  --line: #dcd9d0;
+  --muted: #63655f;
+  font: 16px/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { max-width: 1024px; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; }
+h1, h2, h3 { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; margin: 0; line-height: 1.4; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); margin-top: 1.2rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.12rem; }
+p { font-size: .93rem; color: var(--muted); margin: .5rem 0; }
+a { color: var(--accent); text-underline-offset: .26em; }
+header a { text-decoration: none; font-size: .9rem; }
+header a:hover { text-decoration: underline; }
+button, input, select, textarea {
+  background: white;
+  color: inherit;
+  border: 1px solid #c9c7be;
+  border-radius: 5px;
+  font: inherit;
+  padding: .5rem .7rem;
+}
+button { cursor: pointer; font-size: .93rem; white-space: nowrap; }
+button:disabled { cursor: default; opacity: .42; }
+button:hover:enabled { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+button.primary:hover:enabled { background: #6d2a25; color: white; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.toolbar, .row, nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.row, .toolbar { justify-content: space-between; }
+.toolbar {
+  margin: 1.1rem 0 1.6rem;
+  border-bottom: 1px solid var(--line);
+  padding: .65rem 0;
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+nav { gap: .25rem 1.4rem; }
+nav button { border: none; background: transparent; padding: .5rem 0; }
+button[aria-pressed="true"] { color: var(--accent); font-weight: 650; border-color: var(--accent); }
+nav button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent); }
+.block {
+  padding: clamp(1rem, 3vw, 1.6rem);
+  margin: 1rem 0;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.block .block { background: var(--paper); padding: 1rem; border-radius: 4px; }
+.block .actions button { padding: .32rem .58rem; font-size: .86rem; }
+.remove { color: var(--accent); }
+label { display: block; font-size: .91rem; font-weight: 550; margin: .95rem 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; margin: .95rem 0; }
+.pair label { margin: 0; min-width: 0; }
+small { margin-left: .5rem; font-size: .8rem; color: var(--muted); font-weight: 400; }
+input, select, textarea { display: block; margin-top: .3rem; width: 100%; font-size: 1rem; font-weight: 400; line-height: 1.5; scroll-margin-top: 10rem; }
+textarea { resize: vertical; }
+input[type="checkbox"] { display: inline-block; width: 1rem; height: 1rem; margin: 0 .5rem 0 0; vertical-align: -.13rem; accent-color: var(--accent); }
+:invalid { border-color: var(--accent); }
+dialog { width: min(92vw, 680px); padding: clamp(1rem, 3vw, 1.5rem); color: inherit; border: none; border-radius: 9px; }
+dialog::backdrop { background: #20211fc4; }
+body:has(dialog[open]) { overflow: hidden; }
+#preview { width: 96vw; height: 95vh; height: 95dvh; padding: 0; }
+#preview[open] { display: flex; flex-direction: column; }
+#preview .row { padding: .6rem 1rem; }
+iframe { width: 100%; flex: 1; border: 0; border-top: 1px solid var(--line); }
+ol { padding-left: 1.4rem; }
+li + li { margin-top: .5rem; }
+#source { font: .84rem/1.5 ui-monospace, monospace; margin-bottom: 1rem; background: var(--paper); }
+#result { color: var(--accent); min-height: 1.5em; }
+@media (max-width: 760px) {
+  nav { width: 100%; justify-content: space-between; gap: .3rem; }
+  nav button { font-size: .86rem; }
+  .toolbar { justify-content: end; margin-top: .5rem; }
+  .toolbar .actions { flex: 1; }
+  .toolbar .actions button { flex: 1; }
+  .pair { grid-template-columns: 1fr; gap: .9rem; }
+  .block .block { padding: .75rem; }
+  #preview .row { padding: .55rem; }
+  #preview button { padding: .4rem .55rem; }
+}
+@media (max-height: 480px) {
+  .toolbar { position: static; }
+}

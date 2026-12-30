@@ -1,12 +1,19 @@
 # Sun Shijie · 孙时捷
 
-[Academic homepage / 个人学术主页](https://sunshijie22n-blip.github.io/)
+[首页](https://sunshijie22n-blip.github.io/) · [研究方向](https://sunshijie22n-blip.github.io/research.html) · [论文](https://sunshijie22n-blip.github.io/publications.html) · [教育经历](https://sunshijie22n-blip.github.io/education.html) · [联系我](https://sunshijie22n-blip.github.io/contact.html)
 
-Research interests, publications, education, and contact information in English and Chinese.
+每个栏目都有独立网址。切换语言后可复制地址栏链接，分享当前页面的中文或英文版。
 
-## 更新主页
+## [打开主页编辑器](https://sunshijie22n-blip.github.io/edit.html)
 
-在 [site.config.js](./site.config.js) 中编辑中英文简介、研究方向、论文、教育经历和联系方式。将修改提交到 `main` 后，GitHub Pages 会从仓库根目录自动发布。
+1. 在编辑器里选栏目，直接填表。左右两栏分别对应中文和英文。添加论文时可填写题目、投稿状态、研究说明和 DOI 链接，使用「上移」调整顺序。
+2. 点「预览」，检查两种语言下的显示效果。关闭预览后可以继续修改。
+3. 点「导出资料」→「复制全部内容」。在新标签页[打开 GitHub 编辑界面](https://github.com/sunshijie22n-blip/sunshijie22n-blip.github.io/edit/main/site.config.js)，选中文件中的所有文字，用复制的内容替换。
+4. 点 **Commit changes…**，核对修改并提交到 `main`。等 [GitHub Pages 发布完成](https://github.com/sunshijie22n-blip/sunshijie22n-blip.github.io/actions)，刷新网页检查结果。
+
+编辑器只在当前浏览器中预览改动。离开前请复制内容或下载配置文件备份。只有拥有仓库写入权限的账号才能发布。提交后的资料公开可见，请勿填写私人信息。
+
+也可直接改 [site.config.js](./site.config.js)。日常更新只需提交这一个文件。学校、研究室、简介在「个人资料」中，实验仓库在「研究方向」中，邮箱和其他主页链接在「联系方式」中。
 
 ## 更新求职简历
 
@@ -24,4 +31,6 @@ Research interests, publications, education, and contact information in English 
 
 ## 本地预览
 
-直接打开 `index.html`，或在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，再访问 [本地主页](http://127.0.0.1:8000/)。
+在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，再访问 [本地主页](http://127.0.0.1:8000/) 或 [本地编辑器](http://127.0.0.1:8000/edit.html)。
+
+五个页面共用 `app.js` 和 `styles.css`。普通浏览器打开时会读取最新的 `site.config.js`。如需同步无 JavaScript 时显示的静态正文和搜索摘要，运行 `node build.cjs` 并一并提交生成的五个 HTML 文件。可用 `node build.cjs --check` 检查静态内容是否与资料一致。

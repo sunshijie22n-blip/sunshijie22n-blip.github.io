@@ -4,101 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7f3">
-  <meta name="description" content="孙时捷 Sun Shijie，京都大学信息学研究科修士在读。研究方向包括路由设计、流量工程与多路径传输。">
+  <meta name="description" content="我研究分组网络中的路由设计、资源分配与互联网协议，尤其关注如何通过两阶段路由分配多条路径上的流量，在缓解网络拥塞的同时控制路径间的时延差。">
   <title>孙时捷 · Sun Shijie</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=cv2">
-  <script defer src="./site.config.js?v=cv2"></script>
-  <script defer src="./app.js?v=cv2"></script>
+  <link rel="stylesheet" href="./styles.css?v=pages1">
+  <script defer src="./site.config.js"></script>
+  <script defer src="./app.js?v=pages1"></script>
 </head>
-<body>
-  <a class="skip-link" href="#main" data-i18n="skip">跳转至正文</a>
-  <div class="site-shell">
-    <aside class="sidebar" aria-label="个人资料" data-aria="profileLabel">
-      <a class="identity" href="#about" aria-label="孙时捷，返回个人介绍">
-        <span class="monogram" aria-hidden="true">S<span>.</span></span>
-        <span class="identity-name" id="sidebar-name">孙时捷</span>
-        <span class="identity-roman" id="sidebar-secondary">Sun Shijie</span>
-      </a>
-      <div class="affiliation">
-        <p id="sidebar-field">修士在读 · 通信情报系统</p>
-        <p id="sidebar-institution">京都大学 · 信息学研究科</p>
-      </div>
-      <nav class="section-nav" aria-label="主导航" data-aria="navigationLabel">
-        <a href="#about" class="is-active"><span data-i18n="aboutNav">关于我</span><span class="nav-number" aria-hidden="true">01</span></a>
-        <a href="#research"><span data-i18n="researchNav">研究兴趣</span><span class="nav-number" aria-hidden="true">02</span></a>
-        <a href="#work"><span data-i18n="workNav">论文</span><span class="nav-number" aria-hidden="true">03</span></a>
-        <a href="#education"><span data-i18n="educationNav">教育经历</span><span class="nav-number" aria-hidden="true">04</span></a>
-        <a href="#contact"><span data-i18n="contactNav">联系我</span><span class="nav-number" aria-hidden="true">05</span></a>
-      </nav>
-      <div class="sidebar-bottom">
-        <a id="sidebar-github" class="quiet-link" href="https://github.com/sunshijie22n-blip" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        <p data-i18n="sidebarNote">研究、学习与记录。</p>
-      </div>
-    </aside>
-
-    <div class="main-column">
-      <header class="topbar">
-        <a href="#about" class="site-label">ACADEMIC HOMEPAGE</a>
-        <div class="language-switch" role="group" aria-label="界面语言 / Interface language">
-          <button type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button>
-          <span aria-hidden="true">/</span>
-          <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
-        </div>
-      </header>
-
-      <main id="main">
-        <section id="about" class="hero" aria-labelledby="hero-name">
-          <div class="eyebrow"><span aria-hidden="true"></span><span data-i18n="welcome">欢迎来到我的个人主页</span></div>
-          <h1 id="hero-name">孙时捷<span class="name-dot">.</span></h1>
-          <p class="hero-secondary" id="hero-secondary">Sun Shijie</p>
-          <p class="hero-field" id="hero-field">修士在读 · 通信情报系统</p>
-          <p class="hero-intro" id="hero-intro">我目前在京都大学信息学研究科攻读修士学位。研究主要关注分组网络中的路由设计、资源分配与互联网协议，尤其是两阶段路由与多路径流量分配。</p>
-          <div class="hero-actions">
-            <a class="primary-button" href="#work"><span data-i18n="exploreWork">查看论文</span><span aria-hidden="true">↗</span></a>
-            <a class="text-button" id="cv-link" href="./cv/zh.html" aria-label="查看中文简历"><span data-i18n="viewCV">查看简历</span><span aria-hidden="true">→</span></a>
-            <a class="text-button" href="#contact"><span data-i18n="getInTouch">联系我</span><span aria-hidden="true">→</span></a>
-          </div>
-        </section>
-
-        <section id="research" class="content-section" aria-labelledby="research-title">
-          <div class="section-heading"><span class="section-index" aria-hidden="true">02</span><h2 id="research-title" data-i18n="researchTitle">研究兴趣</h2><span class="section-en" data-i18n="researchSubtitle">RESEARCH INTERESTS</span></div>
-          <div id="research-list" class="research-list"></div>
-        </section>
-
-        <section id="work" class="content-section" aria-labelledby="work-title">
-          <div class="section-heading"><span class="section-index" aria-hidden="true">03</span><h2 id="work-title" data-i18n="workTitle">论文与稿件</h2><span class="section-en" data-i18n="workSubtitle">PAPERS AND MANUSCRIPTS</span></div>
-          <div id="work-filters" class="work-filters" role="group" aria-label="筛选论文" data-aria="filterLabel" hidden>
-            <button type="button" data-filter="all" aria-pressed="true" data-i18n="allFilter">全部</button>
-            <button type="button" data-filter="publication" aria-pressed="false" data-i18n="publicationsFilter">论文</button>
-          </div>
-          <div id="work-list" aria-live="polite"></div>
-        </section>
-
-        <section id="education" class="content-section" aria-labelledby="education-title">
-          <div class="section-heading"><span class="section-index" aria-hidden="true">04</span><h2 id="education-title" data-i18n="educationTitle">教育经历</h2><span class="section-en" data-i18n="educationSubtitle">EDUCATION</span></div>
-          <div id="education-list"></div>
-        </section>
-
-        <section id="contact" class="content-section contact-section" aria-labelledby="contact-title">
-          <div class="section-heading"><span class="section-index" aria-hidden="true">05</span><h2 id="contact-title" data-i18n="contactTitle">联系我</h2><span class="section-en" data-i18n="contactSubtitle">GET IN TOUCH</span></div>
-          <p class="contact-note" data-i18n="contactNote">欢迎交流研究与论文。</p>
-          <a id="contact-email" class="email-link" href="mailto:sun.shijie.22n@st.kyoto-u.ac.jp">sun.shijie.22n@st.kyoto-u.ac.jp <span aria-hidden="true">↗</span></a>
-          <div id="contact-links" class="contact-links"></div>
-          <div id="cv-pages" class="cv-pages" role="group" aria-labelledby="cv-title">
-            <h3 id="cv-title" data-i18n="cvTitle">求职简历</h3>
-            <div class="cv-page-links">
-              <a id="cv-en-link" class="cv-page-link" href="./cv/en.html" lang="en" aria-label="View English résumé"><span>English</span><span aria-hidden="true">→</span></a>
-              <a id="cv-zh-link" class="cv-page-link" href="./cv/zh.html" lang="zh-CN" aria-label="查看中文简历"><span>中文</span><span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer class="footer"><span>© <span id="year">2026</span> <span id="footer-name">Sun Shijie</span></span><a href="#about"><span data-i18n="backToTop">回到顶部</span> <span aria-hidden="true">↑</span></a></footer>
-      <p class="draft-note" id="draft-note" data-i18n="draftNote" hidden>预览草稿：学校、经历及论文信息待核对。</p>
-      <noscript><p class="noscript-note">请启用 JavaScript 以查看完整资料和切换语言。 / Please enable JavaScript to view the full profile and switch languages.</p></noscript>
+<body data-page="index">
+<div id="site">
+  <a class="skip" href="#main">跳至正文</a>
+  <header class="masthead">
+    <a class="brand" href="./index.html?lang=zh" aria-label="孙时捷 · 首页">
+      <img src="./assets/favicon.svg" alt="" width="42" height="42"><span>孙时捷</span>
+    </a>
+    <nav aria-label="主导航"><a href="./index.html?lang=zh" aria-current="page">首页</a><a href="./research.html?lang=zh">研究方向</a><a href="./publications.html?lang=zh">论文</a><a href="./education.html?lang=zh">教育经历</a><a href="./contact.html?lang=zh">联系我</a></nav>
+    <div class="tools">
+      <a class="cv" href="./cv/zh.html">简历</a>
+      <div class="language" role="group" aria-label="语言"><a href="./index.html?lang=zh" lang="zh-CN" aria-current="true">中文</a><span aria-hidden="true">/</span><a href="./index.html?lang=en" lang="en">EN</a></div>
     </div>
-  </div>
+  </header>
+  <main id="main" class="cover">
+    
+    <div class="home">
+      <div class="intro">
+        <h1>孙时捷<span class="period" aria-hidden="true">.</span></h1>
+        <p class="other-name" lang="en">Sun Shijie</p>
+        <div class="affiliation"><p>修士在读 · 通信情报系统</p><p>京都大学 · 信息学研究科 · 大木研究室</p></div>
+        <div class="bio"><p>我研究分组网络中的路由设计、资源分配与互联网协议，尤其关注如何通过两阶段路由分配多条路径上的流量，在缓解网络拥塞的同时控制路径间的时延差。</p></div>
+        <div class="actions">
+          <a class="primary" href="./publications.html?lang=zh">查看论文 <span aria-hidden="true">→</span></a>
+          <a href="./cv/zh.html">查看简历 <span aria-hidden="true">→</span></a>
+          <a href="./contact.html?lang=zh">联系我 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <a class="illustration" href="./research.html?lang=zh">
+        <img src="./assets/routing.svg" width="460" height="332" alt="流量从源节点经两个中间节点分别到达目的节点">
+        <span class="caption"><span>两阶段路由示意图</span><span>研究方向 <span aria-hidden="true">→</span></span></span>
+      </a>
+    </div>
+  </main>
+  <footer><span>© 孙时捷 · Sun Shijie</span>
+    <div class="links"><a href="mailto:sun.shijie.22n@st.kyoto-u.ac.jp">sun.shijie.22n@st.kyoto-u.ac.jp</a><a href="https://github.com/sunshijie22n-blip" target="_blank" rel="noopener noreferrer">GitHub <span class="out" aria-hidden="true">↗</span></a></div>
+  </footer>
+</div>
 </body>
 </html>

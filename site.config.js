@@ -1,5 +1,4 @@
-// 个人主页资料。中英文分别填写；留空的链接不会显示。
-// 论文应填写本人署名论文。论文复现可作为 kind: "project" 的项目展示。
+// 也可用网站上的 edit.html 填表编辑，再将导出的完整文件粘贴到这里。
 window.SITE_CONFIG = {
   defaultLanguage: "zh",
   draft: false, // 如需显示草稿提示可改为 true。
@@ -8,12 +7,17 @@ window.SITE_CONFIG = {
     secondaryName: { zh: "Sun Shijie", en: "孙时捷" },
     field: { zh: "修士在读 · 通信情报系统", en: "M.E. student · Communications and Computer Engineering" },
     institution: { zh: "京都大学 · 信息学研究科", en: "Graduate School of Informatics, Kyoto University" },
+    lab: { zh: "大木研究室", en: "Oki Laboratory" },
     intro: {
-      zh: "我目前在京都大学信息学研究科攻读修士学位。研究主要关注分组网络中的路由设计、资源分配与互联网协议，尤其是两阶段路由与多路径流量分配。",
-      en: "I am an M.E. student at the Graduate School of Informatics, Kyoto University. My research focuses on routing design, resource allocation, and Internet protocols in packet networks, with a particular interest in two-phase routing and multipath traffic splitting."
+      zh: "我研究分组网络中的路由设计、资源分配与互联网协议，尤其关注如何通过两阶段路由分配多条路径上的流量，在缓解网络拥塞的同时控制路径间的时延差。",
+      en: "I study routing, resource allocation and Internet protocols in packet networks. My research explores how two-phase routing can split traffic across multiple paths to reduce congestion while limiting differences in path delay."
     },
+    contactNote: { zh: "欢迎通过邮件与我交流路由算法、网络优化或论文中的实验。", en: "Feel free to email me about routing algorithms, network optimization or the experiments in my papers." },
     email: "sun.shijie.22n@st.kyoto-u.ac.jp",
     github: "https://github.com/sunshijie22n-blip",
+    repository: "https://github.com/sunshijie22n-blip/two-phase-routing",
+    repositoryTitle: { zh: "两阶段路由实验", en: "Two-phase routing experiments" },
+    repositoryNote: { zh: "可复现 DD-TPR 和部分两阶段路由两篇会议论文中的部分实验。", en: "Reproduce selected experiments from the DD-TPR and partial two-phase routing conference papers." },
     cv: {
       zh: "./cv/zh.html",
       en: "./cv/en.html"

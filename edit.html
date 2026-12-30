@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>编辑学术主页</title>
+  <link rel="stylesheet" href="./editor.css">
+  <script defer src="./site.config.js"></script>
+  <script defer src="./editor.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./index.html">← 返回主页</a>
+    <h1>编辑学术主页</h1>
+    <p>修改只保留在当前页面，刷新或关闭会丢失。检查中英文预览后，导出资料并在 GitHub 提交即可更新网站。</p>
+  </header>
+  <div class="toolbar">
+    <nav id="sections" aria-label="编辑栏目"></nav>
+    <div class="actions">
+      <button id="view" disabled>预览</button>
+      <button id="export" class="primary" disabled>导出资料</button>
+    </div>
+  </div>
+  <main id="panels">
+    <p id="loading" role="status">正在读取 site.config.js，请确保已启用 JavaScript。</p>
+  </main>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="row">
+      <h2 id="preview-title">预览</h2>
+      <div class="actions">
+        <button id="zh">中文</button>
+        <button id="en">English</button>
+        <button data-close>关闭</button>
+      </div>
+    </div>
+    <iframe title="学术主页预览"></iframe>
+  </dialog>
+
+  <dialog id="publish" aria-labelledby="publish-title">
+    <div class="row">
+      <h2 id="publish-title">导出全部资料</h2>
+      <button data-close>关闭</button>
+    </div>
+    <ol>
+      <li>复制下方全部内容，包含所有栏目的中英文资料。</li>
+      <li><a href="https://github.com/sunshijie22n-blip/sunshijie22n-blip.github.io/edit/main/site.config.js" target="_blank" rel="noopener noreferrer">在 GitHub 编辑 site.config.js ↗</a>，全选并替换原文件内容。</li>
+      <li>核对改动，点击 <b lang="en">Commit changes…</b>，确认提交到 <b>main</b>。等 GitHub Pages 部署完成后刷新主页。</li>
+    </ol>
+    <textarea id="source" rows="10" readonly aria-label="site.config.js 完整内容" spellcheck="false"></textarea>
+    <div class="actions">
+      <button id="copy" class="primary">复制全部内容</button>
+      <button id="download">下载 site.config.js</button>
+    </div>
+    <p id="result" role="status" aria-live="polite"></p>
+  </dialog>
+</body>
+</html>
